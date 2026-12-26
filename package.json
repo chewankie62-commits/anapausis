@@ -35,7 +35,13 @@
       "electron/**/*",
       "renderer/**/*",
       "shared/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "TERMS.md",
+      "EULA.md",
+      "PRIVACY-POLICY.md",
+      "THIRD-PARTY-NOTICES.md",
+      "LEGAL-REVIEW.md"
     ],
     "extraMetadata": {
       "main": "electron/main.js"

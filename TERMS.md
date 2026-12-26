@@ -1,10 +1,10 @@
-# Selah — Terms of Use (plain-language draft)
+# Selah — Terms of Use
 
 Version 2.1.0 · 2026-12-23 · plain words on purpose; this is a software license written to be read, not a weapon.
 
 ## 1. What this covers
 
-Selah is free, open software (MIT License — see `LICENSE`). These terms apply to the browser and its bundled parts. By installing or using it, you accept them.
+Selah is free, open software (MIT License — see `LICENSE`). These terms apply to the browser and its bundled parts. By installing or using it, you accept them. The agreement for the installed application is also stated in `EULA.md`; data handling is in `PRIVACY-POLICY.md`.
 
 ## 2. What Selah does
 
