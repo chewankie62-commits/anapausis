@@ -99,6 +99,21 @@ public class MainActivity extends Activity {
     } catch (Exception e) {
       android.util.Log.w("Anapausis", "Could not load Guard list: " + e.getMessage());
     }
+
+    /* The big bundled community filter (168k+ domains: porn, gambling, malware). */
+    try {
+      InputStream in = getAssets().open("guard-domains.txt");
+      java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"));
+      String line;
+      while ((line = r.readLine()) != null) {
+        String d = line.trim().toLowerCase();
+        if (!d.isEmpty()) blockedDomains.add(d);
+      }
+      r.close();
+      in.close();
+    } catch (Exception e) {
+      android.util.Log.w("Anapausis", "Could not load community list: " + e.getMessage());
+    }
   }
 
   private void loadQuerySignals() {
@@ -151,12 +166,19 @@ public class MainActivity extends Activity {
     return null;
   }
 
+  /* O(labels) set lookups — scales to the 168k-domain list. */
   private boolean isBlockedHost(String host) {
     if (host == null) return false;
     String h = host.toLowerCase();
     if (h.startsWith("www.")) h = h.substring(4);
-    for (String rule : blockedDomains) {
-      if (h.equals(rule) || h.endsWith("." + rule)) return true;
+    String[] labels = h.split("\\.");
+    for (int i = 0; i < labels.length - 1; i++) {
+      StringBuilder sb = new StringBuilder();
+      for (int j = i; j < labels.length; j++) {
+        if (j > i) sb.append('.');
+        sb.append(labels[j]);
+      }
+      if (blockedDomains.contains(sb.toString())) return true;
     }
     return false;
   }

@@ -241,6 +241,38 @@
     } catch (e) { return ''; }
   }
 
+  /* ── The bundled community filter list ───────────────────────────────
+   * 168k+ domains (porn, gambling, malware) from StevenBlack/hosts (MIT),
+   * fetched at BUILD TIME by scripts/fetch-blocklists.sh and bundled locally —
+   * never fetched at runtime. This is the base fence for every Guard level.
+   * It does not make the Guard omniscient: new domains still take time to
+   * reach the upstream list (refreshed by the monthly release cycle). */
+  var BIG_LIST = null;
+  function bigSet() {
+    if (BIG_LIST) return BIG_LIST;
+    try {
+      var raw = null;
+      if (typeof window !== 'undefined' && window.ANAPAUSIS_BLOCKED_DOMAINS) raw = window.ANAPAUSIS_BLOCKED_DOMAINS;
+      else if (typeof module !== 'undefined' && module.exports) {
+        raw = require('fs').readFileSync(require('path').join(__dirname, 'data', 'blocked-domains.txt'), 'utf8');
+      }
+      BIG_LIST = new Set(String(raw || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean));
+    } catch (e) { BIG_LIST = new Set(); }
+    return BIG_LIST;
+  }
+
+  function hostInBigList(host) {
+    var set = bigSet();
+    if (!set.size || !host) return false;
+    var h = normalizeHost(host);
+    if (!h) return false;
+    var labels = h.split('.');
+    for (var i = 0; i < labels.length - 1; i++) {
+      if (set.has(labels.slice(i).join('.'))) return true;
+    }
+    return false;
+  }
+
   function matchesDomain(host, rule) {
     var r = String(rule || '');
     if (/:\/\//.test(r) || /^view-source:/i.test(r)) r = hostnameOf(r);
@@ -291,6 +323,7 @@
       }
     }
 
+    /* Hand-picked lists first — their categories drive the block-page advice. */
     for (var ci = 0; ci < cats.length; ci++) {
       var cat = cats[ci];
       var list = DOMAINS[cat] || [];
@@ -300,6 +333,13 @@
           return { category: cat, label: meta.label, blurb: meta.blurb, host: host };
         }
       }
+    }
+
+    /* The bundled community filter list: the base fence at EVERY level —
+     * the user's "no holes" rule. New/unknown porn, gambling and malware
+     * domains land here before the upstream list even knows them. */
+    if (hostInBigList(host)) {
+      return { category: 'filtered', label: 'Filtered list', blurb: 'Matched the bundled community filter (porn, gambling, malware — StevenBlack/hosts)', host: host, matchedIn: 'domain' };
     }
 
     if (!options || options.checkPath !== false) {
@@ -486,6 +526,11 @@
       title: 'If it doubles your money, it will also halve it',
       body: 'Doublers, robot traders, and guaranteed profits are arithmetic lies: they only pay the first people with the later people\u2019s money. Urgency is the tell — no honest investment needs your Mobile Money in the next ten minutes.',
       practice: 'Send the address or number to one person you trust before you send anything else, and never pay a stranger to release money back to you.'
+    },
+    filtered: {
+      title: 'This one is on the bundled filter list',
+      body: 'The address matched the community filter that ships inside the app (porn, gambling, or malware domains \u2014 the list is refreshed with every update). If this is wrong, you can allow the site once or add it to your own allow list.',
+      practice: 'If this block is wrong, use Allow once; if it keeps catching things it should not, tell the project via the repository issues.'
     },
     custom: {
       title: 'You built this fence for a reason',

@@ -105,7 +105,7 @@ function httpStatus(url) {
   for (const url of cleanSites) {
     ok('allows clean URL ' + url, guard.classify(url, strict) === null);
   }
-  ok('light allows gambling', guard.classify('https://bet365.com/', light) === null);
+  ok('light: gambling still held by the always-on community list', (guard.classify('https://bet365.com/', light) || {}).category === 'filtered');
   ok('custom blocklist bans domain', (guard.classify('https://distraction.example/', Object.assign({}, balanced, { customBlock: ['distraction.example'] })) || {}).category === 'custom');
   ok('allowlist overrides block', guard.classify('https://stake.com/', Object.assign({}, balanced, { customAllow: ['stake.com'] })) === null);
   ok('allow-once 60s overrides single host only',

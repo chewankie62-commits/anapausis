@@ -35,6 +35,9 @@ jobs:
           console.log('version:', p.version);
           "
 
+      - name: Refresh the community blocklist (build-time, not runtime)
+        run: bash scripts/fetch-blocklists.sh
+
       - name: Test battery (the safety gate)
         run: |
           npm ci

@@ -1,0 +1,4 @@
+domains: 168750
+fetched: 2026-12-28T22:50:13.858Z
+source: https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling-porn/hosts
+exclusions: 

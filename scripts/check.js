@@ -265,7 +265,7 @@ for (const [url, cat] of blocked.slice(0, 3)) {
   ok('blocks ' + guard.hostnameOf(url), (guard.classify(url, base) || {}).category === cat);
 }
 ok('strict blocks piracy', (guard.classify(blocked[3][0], Object.assign({}, base, { guardLevel: 'strict' })) || {}).category === 'piracy');
-ok('light does not block gambling', guard.classify('https://bet365.com/', Object.assign({}, base, { guardLevel: 'light' })) === null);
+ok('light: gambling still held by the community list (no holes rule)', (guard.classify('https://bet365.com/', Object.assign({}, base, { guardLevel: 'light' })) || {}).category === 'filtered');
 ok('allowlist overrides a block', guard.classify('https://pornhub.com/', Object.assign({}, base, { customAllow: ['pornhub.com'] })) === null);
 ok('custom blocklist works', (guard.classify('https://example.com/', Object.assign({}, base, { customBlock: ['example.com'] })) || {}).category === 'custom');
 ok('guard off allows everything', guard.classify('https://pornhub.com/', Object.assign({}, base, { guardEnabled: false })) === null);
@@ -473,3 +473,17 @@ ok('PDF libs bundled locally (no CDN), licences documented', fs.existsSync('rend
     ok('PDF pipeline round-trips form data', false, e.message);
   }
 })();
+
+/* ---------- Bundled community filter list (168k domains) ---------- */
+section('Bundled community list');
+const bigRaw = fs.readFileSync('shared/data/blocked-domains.txt', 'utf8');
+const bigSet = new Set(bigRaw.split('\n').filter(Boolean));
+ok('list is large enough to matter', bigSet.size >= 150000, String(bigSet.size));
+ok('xerotica and variants are blocked', ['xerotica.com', 'www.xerotica.com', 'xxxerotica.cc', 'cdn1.xxxerotica.cc'].every(d => bigSet.has(d) || (() => { const labels = d.split('.'); for (let i = 0; i < labels.length - 1; i++) if (bigSet.has(labels.slice(i).join('.'))) return true; return false; })()));
+ok('subdomains of list entries are blocked (parent walk)', guard.classify('https://vault.' + (bigRaw.split('\n').find(l => /porn|xxx|bet/.test(l))) + '/', base) !== null);
+ok('allowlist still beats the big list', guard.classify('https://xerotica.com/', Object.assign({}, base, { customAllow: ['xerotica.com'] })) === null);
+ok('benign battery: still zero false positives', (() => {
+  const sites = require('./guard-fp-sites.js');
+  for (const site of new Set(sites)) if (guard.classify('https://' + site + '/', base)) return false;
+  return true;
+})());

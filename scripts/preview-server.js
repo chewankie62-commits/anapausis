@@ -44,6 +44,7 @@ function isPublicFile(rel) {
   if (['index.html', 'site.css', 'README.md', 'PRIVACY.md', 'SECURITY.md', 'SOURCES.md', 'QA-PERSONAS.md', 'PUBLISH-FREE.md', 'releases.json', 'site-images.js'].includes(rel)) return true;
   if (['renderer/index.html', 'renderer/styles.css', 'renderer/app.js', 'renderer/demo.js', 'renderer/soundscapes.js', 'renderer/pdf-editor.js', 'renderer/pdf-editor.css'].includes(rel)) return true;
   if (['shared/content.js', 'shared/guard.js', 'shared/browser-data.js', 'shared/bookmarks.js', 'shared/counsel.js', 'shared/ai.js', 'shared/srs.js'].includes(rel)) return true;
+  if (rel === 'renderer/data/blocked-domains.js') return true;
   if (rel.startsWith('renderer/pdf/') && /^renderer\/pdf\/[\w.-]+\.(?:mjs|js)$/.test(rel)) return true;
   if (rel === 'build/icon.png' || rel === 'build/certs/selah-project-selfsigned.cer') return true;
   if (rel.startsWith('renderer/assets/')) return /^renderer\/assets\/[\w.-]+\.(?:png|jpe?g|webp)$/.test(rel);
