@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Selah release pipeline — safety gates BEFORE anything is published.
+# Anapausis release pipeline — safety gates BEFORE anything is published.
 #
 # Usage: scripts/release.sh [major|minor|patch]   (default: patch)
 #
@@ -44,7 +44,7 @@ npm run test:integration
 
 echo "── [3/7] android build + signature"
 bash scripts/build-android.sh
-android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Selah-$VERSION.apk > /dev/null
+android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Anapausis-$VERSION.apk > /dev/null
 
 echo "── [4/7] desktop builds -> draft release $TAG"
 export GH_TOKEN="${GH_TOKEN:-$(grep oauth_token /home/user/.config/gh/hosts.yml 2>/dev/null | awk '{print $2}')}"
@@ -54,11 +54,11 @@ npx electron-builder --win --linux --mac --publish always
 
 echo "── [5/7] headless net-log smoke on the Linux build"
 rm -rf "$ROOT/squashfs-root"
-./dist/Selah-$VERSION-Linux-x86_64.AppImage --appimage-extract > /dev/null
-if [ -f "$HOME/.config/selah-browser/selah-state.json" ] || [ -f "/tmp/config/selah-browser/selah-state.json" ]; then
-  sed -i 's/"checkUpdates":true/"checkUpdates":false/' "$HOME/.config/selah-browser/selah-state.json" /tmp/config/selah-browser/selah-state.json 2>/dev/null || true
+./dist/Anapausis-$VERSION-Linux-x86_64.AppImage --appimage-extract > /dev/null
+if [ -f "$HOME/.config/anapausis/selah-state.json" ] || [ -f "/tmp/config/anapausis/selah-state.json" ]; then
+  sed -i 's/"checkUpdates":true/"checkUpdates":false/' "$HOME/.config/anapausis/selah-state.json" /tmp/config/anapausis/selah-state.json 2>/dev/null || true
 fi
-SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 ./squashfs-root/selah-browser \
+SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 ./squashfs-root/anapausis \
   --headless --no-sandbox --disable-gpu --ozone-platform=headless --disable-dev-shm-usage \
   --log-net-log="$ROOT/qa/smoke-updates-off.json" "selah://about" > /dev/null 2>&1 || true
 GVT1=$(grep -c gvt1 "$ROOT/qa/smoke-updates-off.json" || true)
@@ -70,13 +70,13 @@ if [ "$EXT" -ne 0 ] || [ "$GVT1" -ne 0 ]; then
 fi
 
 echo "── [6/7] gates passed — publishing $TAG"
-gh release edit "$TAG" --draft=false --title "Selah $VERSION" \
-  --notes "Selah $VERSION — automatic update channel enabled. Verify downloads with the SHA-256 hashes on the project site. Windows installers are self-signed (SmartScreen warning until reputation builds); macOS zips are unsigned (right-click → Open)."
+gh release edit "$TAG" --draft=false --title "Anapausis $VERSION" \
+  --notes "Anapausis $VERSION — automatic update channel enabled. Verify downloads with the SHA-256 hashes on the project site. Windows installers are self-signed (SmartScreen warning until reputation builds); macOS zips are unsigned (right-click → Open)."
 
 echo "── [7/7] refresh site checksums"
-sha256sum dist/Selah-$VERSION.exe dist/Selah-$VERSION.exe.blockmap dist/Selah-Portable-$VERSION.exe \
-  dist/Selah-$VERSION.apk dist/Selah-$VERSION-Linux-x86_64.AppImage \
-  dist/Selah-$VERSION-macOS-arm64.zip dist/Selah-$VERSION-macOS-x64.zip > CHECKSUMS.txt 2>/dev/null || \
-  sha256sum dist/Selah-*.exe dist/Selah-*.apk dist/Selah-*.AppImage dist/Selah-*.zip > CHECKSUMS.txt
+sha256sum dist/Anapausis-$VERSION.exe dist/Anapausis-$VERSION.exe.blockmap dist/Anapausis-Portable-$VERSION.exe \
+  dist/Anapausis-$VERSION.apk dist/Anapausis-$VERSION-Linux-x86_64.AppImage \
+  dist/Anapausis-$VERSION-macOS-arm64.zip dist/Anapausis-$VERSION-macOS-x64.zip > CHECKSUMS.txt 2>/dev/null || \
+  sha256sum dist/Anapausis-*.exe dist/Anapausis-*.apk dist/Anapausis-*.AppImage dist/Anapausis-*.zip > CHECKSUMS.txt
 
-echo "DONE: Selah $VERSION is live. Users auto-update on quit; the site needs its download rows refreshed for the new version."
+echo "DONE: Anapausis $VERSION is live. Users auto-update on quit; the site needs its download rows refreshed for the new version."

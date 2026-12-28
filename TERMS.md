@@ -1,16 +1,16 @@
-# Selah — Terms of Use
+# Anapausis — Terms of Use
 
 Version 2.1.0 · 2026-12-23 · plain words on purpose; this is a software license written to be read, not a weapon.
 
 ## 1. What this covers
 
-Selah is free, open software (MIT License — see `LICENSE`). These terms apply to the browser and its bundled parts. By installing or using it, you accept them. The agreement for the installed application is also stated in `EULA.md`; data handling is in `PRIVACY-POLICY.md`.
+Anapausis is free, open software (MIT License — see `LICENSE`). These terms apply to the browser and its bundled parts. By installing or using it, you accept them. The agreement for the installed application is also stated in `EULA.md`; data handling is in `PRIVACY-POLICY.md`.
 
-## 2. What Selah does
+## 2. What Anapausis does
 
 It renders web pages, enforces a local content filter ("the Guard"), offers an offline Scripture-based counselor, and — only if you switch it on — sends your Counsel conversations to an AI provider *you* configure with *your own* key. Everything else (browsing, search, downloads) works like any browser.
 
-## 3. What Selah does NOT do
+## 3. What Anapausis does NOT do
 
 - It has no account, no sync service, no analytics, no ads, and no data to sell.
 - It does not promise that you will never see harmful content. The Guard is a fence you can read, not a guarantee.
@@ -33,9 +33,9 @@ To the maximum extent the law allows, the contributors are not liable for indire
 
 ## 7. You agree to
 
-- Use Selah lawfully.
+- Use Anapausis lawfully.
 - Not remove the verification or attribution notices (license texts, Scripture attribution, third-party notices).
-- Not use the name "Selah" for a different product in a way that confuses people.
+- Not use the name "Anapausis" for a different product in a way that confuses people.
 
 ## 8. Third-party works
 

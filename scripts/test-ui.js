@@ -158,7 +158,7 @@ const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
   const downloadPromise = page.waitForEvent('download');
   await page.locator('[data-act="bookmark-export"]').click();
   const bookmarkDownload = await downloadPromise;
-  assert('bookmark HTML export creates a portable file', bookmarkDownload.suggestedFilename() === 'Selah Bookmarks.html');
+  assert('bookmark HTML export creates a portable file', bookmarkDownload.suggestedFilename() === 'Anapausis Bookmarks.html');
 
   /* Senior accessibility pass: large type applies to actual UI. */
   await page.locator('#rail-customize').click();

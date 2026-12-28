@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Selah unattended automation loop.
+# Anapausis unattended automation loop.
 # Runs forever with no human input: re-tests on every cycle, rebuilds and
 # re-signs the Windows artifacts when sources change, verifies signatures and
 # archive integrity, and restarts the preview server if it dies.
@@ -73,7 +73,7 @@ ensure_preview() {
 
 verify_artifacts() {
   local ok=1 exe
-  for exe in "$ROOT"/dist/Selah-Setup-*.exe "$ROOT"/dist/Selah-Portable-*.exe "$ROOT"/dist/win-unpacked/Selah.exe; do
+  for exe in "$ROOT"/dist/Anapausis-Setup-*.exe "$ROOT"/dist/Anapausis-Portable-*.exe "$ROOT"/dist/win-unpacked/Anapausis.exe; do
     [ -f "$exe" ] || continue
     if ! python3 - "$exe" <<'PY'
 import struct, sys

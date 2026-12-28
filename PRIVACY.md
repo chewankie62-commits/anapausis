@@ -1,26 +1,26 @@
 # Privacy Notes
 
-Selah is a local desktop browser project. It does not include a cloud account, profile-sync service, analytics endpoint, or remote telemetry collection. Browser state such as bookmarks, history, workspace names, Guard lists, and local notes is written to the local Selah profile.
+Anapausis is a local desktop browser project. It does not include a cloud account, profile-sync service, analytics endpoint, or remote telemetry collection. Browser state such as bookmarks, history, workspace names, Guard lists, and local notes is written to the local Anapausis profile.
 
-## Every Network Request Selah Can Make
+## Every Network Request Anapausis Can Make
 
-Selah's code contains exactly one network-call site (`https.get` in `electron/main.js`, wrapped by `fetchUrlText`). Everything below goes through it or through normal Chromium browsing. Verified 2026-12-21 by code audit plus a traffic capture (Chromium net-log and a local request sink; see "How this was verified").
+Anapausis's code contains exactly one network-call site (`https.get` in `electron/main.js`, wrapped by `fetchUrlText`). Everything below goes through it or through normal Chromium browsing. Verified 2026-12-21 by code audit plus a traffic capture (Chromium net-log and a local request sink; see "How this was verified").
 
 **1. On launch — update check (default on, can be turned off).**
-At most one request every 20 hours: `GET https://api.github.com/repos/chewankie62-commits/selah-browser/releases/latest` with `User-Agent: Mozilla/5.0 SelahBrowser/2.0`. It sends no account, no machine identifier, no install ID, and no usage data — GitHub sees your IP and that header, nothing else. The result and a last-checked timestamp are stored locally. The request goes through the app's own browsing session (`net.fetch`), so it is visible in a net-log capture and subject to any future proxy settings. Turn it off in **Settings → Search & Privacy → "Look for updates"**; with it off, launching Selah makes **zero** automatic network requests (verified — see below).
+At most one request every 20 hours: `GET https://api.github.com/repos/chewankie62-commits/anapausis/releases/latest` with `User-Agent: Mozilla/5.0 SelahBrowser/2.0`. It sends no account, no machine identifier, no install ID, and no usage data — GitHub sees your IP and that header, nothing else. The result and a last-checked timestamp are stored locally. The request goes through the app's own browsing session (`net.fetch`), so it is visible in a net-log capture and subject to any future proxy settings. Turn it off in **Settings → Search & Privacy → "Look for updates"**; with it off, launching Anapausis makes **zero** automatic network requests (verified — see below).
 
 **2. News feed — opt-in (default off).**
 Only when you enable the feed (first run, or Start Page settings) and the feed is on screen: the app requests the publisher RSS feeds listed in `SOURCES.md` — christianitytoday.com, thegospelcoalition.org, relevantmagazine.com, focusonthefamily.com, feeds.bbci.co.uk, feeds.npr.org, pbs.org, feeds.arstechnica.com, nasa.gov — with the same User-Agent header. Results are cached locally for 10 minutes; the Refresh button fetches once more on demand.
 
 **3. Optional cloud AI in Counsel — bring your own key, off by default.**
-The offline counselor needs no network and is the default. If *you* turn on **Settings → Counsel AI**, store an API key, and pick an OpenAI-compatible endpoint, then when you use Counsel your words go **directly from this device to that endpoint** — Selah runs no server, no proxy, and nothing is stored after the reply. The last few messages of the current conversation are sent with each request (the thread is in-memory only and disappears when you close the page). The key is stored in the local profile file on this device. Crisis wording still gets the urgent-help screen instead of the AI. Turn it off and the cloud is never contacted.
+The offline counselor needs no network and is the default. If *you* turn on **Settings → Counsel AI**, store an API key, and pick an OpenAI-compatible endpoint, then when you use Counsel your words go **directly from this device to that endpoint** — Anapausis runs no server, no proxy, and nothing is stored after the reply. The last few messages of the current conversation are sent with each request (the thread is in-memory only and disappears when you close the page). The key is stored in the local profile file on this device. Crisis wording still gets the urgent-help screen instead of the AI. Turn it off and the cloud is never contacted.
 
 **4. Browsing, search, downloads.**
 Whatever you visit: sites receive normal page requests, the chosen search provider receives queries, and sites you download from serve the files. This is the same traffic any browser makes and is governed by each site.
 
 Nothing else. No crash reporting, no font or icon CDNs, no analytics ping, no "anonymous statistics", no update pings other than (1).
 
-**Found and fixed by traffic capture (2026-12-22):** the 2.1.0 installers built before this audit made a request Selah's code never asked for — Chromium's spellchecker downloaded its dictionary from Google's CDN (`redirector.gvt1.com/edgedl/chrome/dict/…`) on first launch, regardless of the spellcheck preference (a Chromium behavior also documented in other Electron projects; neither `spellcheck: false` in web preferences nor `setSpellCheckerEnabled(false)` stops it). The current source clears the spellchecker language list on `session-created`, before any session can start the download, and adds the `disable-component-update` and `disable-background-networking` switches. The `dist/` artifacts built before this fix still have the leak — **rebuild before publishing**. Captures: 66 gvt1 requests on the old build; 0 after the fix, with everything else unchanged. Spellcheck itself is disabled by default; there is no settings toggle for it — re-enabling would reintroduce the CDN download and is documented here rather than offered silently.
+**Found and fixed by traffic capture (2026-12-22):** the 2.1.0 installers built before this audit made a request Anapausis's code never asked for — Chromium's spellchecker downloaded its dictionary from Google's CDN (`redirector.gvt1.com/edgedl/chrome/dict/…`) on first launch, regardless of the spellcheck preference (a Chromium behavior also documented in other Electron projects; neither `spellcheck: false` in web preferences nor `setSpellCheckerEnabled(false)` stops it). The current source clears the spellchecker language list on `session-created`, before any session can start the download, and adds the `disable-component-update` and `disable-background-networking` switches. The `dist/` artifacts built before this fix still have the leak — **rebuild before publishing**. Captures: 66 gvt1 requests on the old build; 0 after the fix, with everything else unchanged. Spellcheck itself is disabled by default; there is no settings toggle for it — re-enabling would reintroduce the CDN download and is documented here rather than offered silently.
 
 ## Update Notice
 
@@ -33,7 +33,7 @@ The live preview at the repository root uses the local preview server for search
 ## Local Storage
 
 - Persistent Chromium cookies and site storage are kept in Electron's persistent `selah` session.
-- Private tabs use an in-memory session partition. Private-tab visits are not written to Selah history or session restore. Closing the last private tab clears that in-memory partition. Downloads themselves remain on disk.
+- Private tabs use an in-memory session partition. Private-tab visits are not written to Anapausis history or session restore. Closing the last private tab clears that in-memory partition. Downloads themselves remain on disk.
 - Browser settings and lists are stored in `selah-state.json` under Electron's user-data directory.
 - The optional Guard PIN is a local friction feature, not OS account security, parental-control assurance, or protection against someone with access to the profile files or process.
 

@@ -21,12 +21,12 @@ const WEB = path.join(ROOT, 'web-vercel');
 const VERSION = require(path.join(ROOT, 'package.json')).version;
 
 const ARTIFACTS = [
-  { file: `Selah-Setup-${VERSION}.exe`, label: 'Installer', size: '115.5 MB' },
-  { file: `Selah-Portable-${VERSION}.exe`, label: 'Portable', size: '105.0 MB' },
-  { file: `Selah-${VERSION}.apk`, label: 'Android APK', size: '57 KB' },
-  { file: `Selah-${VERSION}-Linux-x86_64.AppImage`, label: 'Linux AppImage', size: '96.7 MB' },
-  { file: `Selah-${VERSION}-macOS-arm64.zip`, label: 'macOS (Apple silicon)', size: '112.2 MB' },
-  { file: `Selah-${VERSION}-macOS-x64.zip`, label: 'macOS (Intel)', size: '116.2 MB' }
+  { file: `Anapausis-Setup-${VERSION}.exe`, label: 'Installer', size: '115.5 MB' },
+  { file: `Anapausis-Portable-${VERSION}.exe`, label: 'Portable', size: '105.0 MB' },
+  { file: `Anapausis-${VERSION}.apk`, label: 'Android APK', size: '57 KB' },
+  { file: `Anapausis-${VERSION}-Linux-x86_64.AppImage`, label: 'Linux AppImage', size: '96.7 MB' },
+  { file: `Anapausis-${VERSION}-macOS-arm64.zip`, label: 'macOS (Apple silicon)', size: '112.2 MB' },
+  { file: `Anapausis-${VERSION}-macOS-x64.zip`, label: 'macOS (Intel)', size: '116.2 MB' }
 ];
 
 function fail(msg) {
@@ -64,9 +64,9 @@ fs.writeFileSync(path.join(ROOT, 'CHECKSUMS.txt'),
   entries.map(e => `${e.hash}  dist/${e.file}`).join('\n') + '\n');
 
 /* 3. web-vercel/releases.json */
-const RELEASE_BASE = 'https://github.com/chewankie62-commits/selah-browser/releases/latest/download/';
+const RELEASE_BASE = 'https://github.com/chewankie62-commits/anapausis/releases/latest/download/';
 fs.writeFileSync(path.join(WEB, 'releases.json'), JSON.stringify({
-  product: 'Selah',
+  product: 'Anapausis',
   version: VERSION,
   channel: 'project preview',
   released: new Date().toISOString().slice(0, 10),

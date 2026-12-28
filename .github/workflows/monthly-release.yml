@@ -44,7 +44,7 @@ jobs:
       - name: Android build + signature verify
         run: |
           bash scripts/build-android.sh
-          android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Selah-*.apk
+          android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Anapausis-*.apk
 
       - name: Desktop builds -> DRAFT release (win/linux signed, mac unsigned)
         env:
@@ -58,9 +58,9 @@ jobs:
       - name: Headless net-log smoke — zero-request gate
         run: |
           sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2
-          ./dist/Selah-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
+          ./dist/Anapausis-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
           SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 \
-            ./squashfs-root/selah-browser --headless --no-sandbox --disable-gpu \
+            ./squashfs-root/anapausis --headless --no-sandbox --disable-gpu \
             --ozone-platform=headless --disable-dev-shm-usage \
             --log-net-log=$PWD/netlog.json "selah://about" > /dev/null 2>&1 || true
           GVT1=$(grep -c gvt1 netlog.json || echo 0)
@@ -73,5 +73,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          gh release edit "v$VERSION" --draft=false --title "Selah $VERSION" \
-            --notes "Selah $VERSION — monthly update. SHA-256 hashes on the project site; verify before installing. Windows: self-signed (SmartScreen warning until reputation builds). macOS: unsigned (right-click → Open)."
+          gh release edit "v$VERSION" --draft=false --title "Anapausis $VERSION" \
+            --notes "Anapausis $VERSION — monthly update. SHA-256 hashes on the project site; verify before installing. Windows: self-signed (SmartScreen warning until reputation builds). macOS: unsigned (right-click → Open)."

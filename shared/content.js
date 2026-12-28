@@ -1,4 +1,4 @@
-/* Selah shared content.
+/* Anapausis shared content.
  * Scripture quotations are from the King James Version (public domain).
  * The notes and practices are original, plain-language writing for this app.
  * This file is intentionally dependency-free so it can load in Electron,

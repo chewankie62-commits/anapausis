@@ -1,13 +1,13 @@
 {
-  "product": "Selah",
+  "product": "Anapausis",
   "version": "2.1.0",
   "channel": "project preview",
   "released": "2026-12-24",
   "files": [
     {
       "platform": "Installer",
-      "artifact": "Selah-Setup-2.1.0.exe",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Setup-2.1.0.exe",
+      "artifact": "Anapausis-Setup-2.1.0.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.1.0.exe",
       "bytes": 142148674,
       "size": "135.6 MB",
       "sha256": "46eb53c79c07ab8ab75f76a918162d9f2f22852576a3a28f06debe2cffe9fbdf",
@@ -15,8 +15,8 @@
     },
     {
       "platform": "Portable",
-      "artifact": "Selah-Portable-2.1.0.exe",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-Portable-2.1.0.exe",
+      "artifact": "Anapausis-Portable-2.1.0.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.1.0.exe",
       "bytes": 110441003,
       "size": "105.3 MB",
       "sha256": "70c294c9525ff7ea39c5a0cf78abb5934136e4551eed0f3c8bc0d8ca56da2fef",
@@ -24,8 +24,8 @@
     },
     {
       "platform": "Android APK",
-      "artifact": "Selah-2.1.0.apk",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0.apk",
+      "artifact": "Anapausis-2.1.0.apk",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.1.0.apk",
       "bytes": 62606,
       "size": "61 KB",
       "sha256": "15e1d8ebfc3784b00a51cc037e3b3ddf536418d80893c6a679bd2ca9a9e5a2cb",
@@ -33,8 +33,8 @@
     },
     {
       "platform": "Linux AppImage",
-      "artifact": "Selah-2.1.0-Linux-x86_64.AppImage",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-Linux-x86_64.AppImage",
+      "artifact": "Anapausis-2.1.0-Linux-x86_64.AppImage",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.1.0-Linux-x86_64.AppImage",
       "bytes": 156693375,
       "size": "149.4 MB",
       "sha256": "8f902adf014a498bc9b7330300846730d9572259a76b569c584c25a45b4d9516",
@@ -42,8 +42,8 @@
     },
     {
       "platform": "macOS (Apple silicon)",
-      "artifact": "Selah-2.1.0-macOS-arm64.zip",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-arm64.zip",
+      "artifact": "Anapausis-2.1.0-macOS-arm64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.1.0-macOS-arm64.zip",
       "bytes": 146253649,
       "size": "139.5 MB",
       "sha256": "34bdaeb069804c8184b6989c9395037fcb41f068e5f613840f7d63bd7fc09ead",
@@ -51,8 +51,8 @@
     },
     {
       "platform": "macOS (Intel)",
-      "artifact": "Selah-2.1.0-macOS-x64.zip",
-      "url": "https://github.com/chewankie62-commits/selah-browser/releases/latest/download/Selah-2.1.0-macOS-x64.zip",
+      "artifact": "Anapausis-2.1.0-macOS-x64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.1.0-macOS-x64.zip",
       "bytes": 150405752,
       "size": "143.4 MB",
       "sha256": "27145cfdaf074ed7ccdd2f99420e6a1cb6a20e105478b7e3b2805ecf39f8aa5e",

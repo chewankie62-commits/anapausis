@@ -1,4 +1,4 @@
-/* Selah — Browser UI Renderer
+/* Anapausis — Browser UI Renderer
  * Refined translucent browser chrome with Workspaces, Speed Dial,
  * Extensions, News Feed, Soundscapes (Web Audio Boosts), Guided Breath Prayer
  * Breaks, Easy Setup Customization, and Pure Web Guard.
@@ -76,7 +76,7 @@
   }
 
   function releaseArtifact(kind) {
-    return 'Selah-' + kind + '-' + (S.version || '2.0.0') + '.exe';
+    return 'Anapausis-' + kind + '-' + (S.version || '2.0.0') + '.exe';
   }
 
   function timeLabel(ts) {
@@ -462,9 +462,9 @@
         (s.showClock ? '<div class="start-clock' + (lightPaper ? ' dark-ink' : '') + '"><div class="time" id="live-clock">' + clockStr + '</div><div class="date">' + esc(dateStr) + '</div></div>' : '') +
 
         '<div class="start-center">' +
-          (isPrivate ? '<div class="private-note">' + ico('i-lock') + '<span><strong>Private tab</strong> · this tab is not saved to Selah history; websites and your network provider may still see your connection.</span><button class="pill-btn glass sm" data-act="private-exit">Exit private browsing</button></div>' : '') +
+          (isPrivate ? '<div class="private-note">' + ico('i-lock') + '<span><strong>Private tab</strong> · this tab is not saved to Anapausis history; websites and your network provider may still see your connection.</span><button class="pill-btn glass sm" data-act="private-exit">Exit private browsing</button></div>' : '') +
           '<div class="sanctuary-greeting' + (lightPaper ? ' dark-ink' : '') + '">' +
-            '<div class="hour-kicker">' + esc(greet.hour) + ' · Selah</div>' +
+            '<div class="hour-kicker">' + esc(greet.hour) + ' · Anapausis</div>' +
             '<div class="hour-line">' + esc(greet.line) + '</div>' +
           '</div>' +
 
@@ -531,7 +531,7 @@
           '</div>' : '') +
 
         '<div class="start-corner-pills">' +
-          (!api.isElectron ? '<button class="start-corner-btn" data-act="open-download-exe">' + ico('i-download') + ' Get Selah for Windows</button>' : '') +
+          (!api.isElectron ? '<button class="start-corner-btn" data-act="open-download-exe">' + ico('i-download') + ' Get Anapausis for Windows</button>' : '') +
           (s.showNewsOnStart !== false ? '<button class="start-corner-btn" data-act="scroll-news">' + ico('i-news') + (faith === 'full' ? ' News & Faith Feed' : ' News feed') + '</button>' : '') +
         '</div>' +
       '</div>' +
@@ -639,7 +639,7 @@
                 ? '<span style="font-size:11px;color:var(--muted)">Core module</span>'
                 : '<button class="pill-btn ghost sm" data-ext-remove="' + esc(e.id) + '">Remove</button>')
             : '<span style="font-size:11px;color:var(--muted)">Free · On-device</span>' +
-              '<button class="pill-btn sm" data-ext-install="' + esc(e.id) + '">Add to Selah</button>') +
+              '<button class="pill-btn sm" data-ext-install="' + esc(e.id) + '">Add to Anapausis</button>') +
         '</div>' +
       '</div>'
     ).join('');
@@ -652,7 +652,7 @@
     $('page-extensions').innerHTML =
       '<div class="page-shell">' +
         '<div class="page-header-glass">' +
-          '<div><h1>Extensions</h1><p>' + activeCount + ' active add-ons · Selah features and user-loaded unpacked Chromium extensions.</p></div>' +
+          '<div><h1>Extensions</h1><p>' + activeCount + ' active add-ons · Anapausis features and user-loaded unpacked Chromium extensions.</p></div>' +
           '<div class="btn-row">' +
             '<input class="text-input" id="ext-search" placeholder="Search extensions…" value="' + esc(extQuery) + '" style="width:190px">' +
             '<button class="pill-btn glass sm" data-act="load-unpacked">' + ico('i-folder') + ' Load unpacked extension folder…</button>' +
@@ -660,9 +660,9 @@
         '</div>' +
         '<div class="chip-row">' +
           '<button class="chip' + (extTab === 'installed' ? ' active' : '') + '" data-ext-tab="installed">Installed (' + all.filter(e => e.installed).length + ')</button>' +
-          '<button class="chip' + (extTab === 'available' ? ' active' : '') + '" data-ext-tab="available">Selah Add-ons (' + all.filter(e => !e.installed).length + ')</button>' +
+          '<button class="chip' + (extTab === 'available' ? ' active' : '') + '" data-ext-tab="available">Anapausis Add-ons (' + all.filter(e => !e.installed).length + ')</button>' +
         '</div>' +
-        '<p class="extension-note">Selah Add-ons are first-party browser features, not a Chrome Web Store catalogue. Unpacked Chromium extensions run only against the subset of extension APIs Electron supports; packed .crx installation and full Chrome compatibility are not supported. Review permissions before loading an extension.</p>' +
+        '<p class="extension-note">Anapausis Add-ons are first-party browser features, not a Chrome Web Store catalogue. Unpacked Chromium extensions run only against the subset of extension APIs Electron supports; packed .crx installation and full Chrome compatibility are not supported. Review permissions before loading an extension.</p>' +
         '<div class="ext-grid" id="ext-grid">' + extGridHtml() + '</div>' +
       '</div>';
   }
@@ -811,14 +811,14 @@
         counselThread.push({
           who: 'counsel',
           text: mode === 'cloud'
-            ? 'I am Selah Counsel in cloud mode — with your own provider key, your words go straight from this device to that provider and nowhere else; nothing is kept on any Selah side. Ask away.'
-            : 'I am Selah Counsel — a small, private advisor that lives inside this browser. Nothing you write leaves this device, because there is nothing to send it to. Tell me what you are carrying tonight, in your own words.',
+            ? 'I am Anapausis Counsel in cloud mode — with your own provider key, your words go straight from this device to that provider and nowhere else; nothing is kept on any Anapausis side. Ask away.'
+            : 'I am Anapausis Counsel — a small, private advisor that lives inside this browser. Nothing you write leaves this device, because there is nothing to send it to. Tell me what you are carrying tonight, in your own words.',
           data: null
         });
       }
     }
 
-    const headKicker = 'Selah Counsel · ' + (mode === 'cloud' ? 'Cloud AI (your key)' : 'On-device');
+    const headKicker = 'Anapausis Counsel · ' + (mode === 'cloud' ? 'Cloud AI (your key)' : 'On-device');
     const privacyBadge = mode === 'cloud'
       ? '<span class="counsel-privacy">' + ico('i-external') + ' Goes to your provider only · not stored</span>'
       : '<span class="counsel-privacy">' + ico('i-lock') + ' Never leaves this device</span>';
@@ -843,7 +843,7 @@
             '<button type="submit" class="pill-btn sm">' + ico('i-send') + ' Talk</button>' +
           '</form>' +
           '<p class="c-foot">' + (mode === 'cloud'
-            ? 'Cloud mode: your words go directly from this device to the provider you configured (an OpenAI-compatible endpoint) — Selah runs no server and stores nothing. The offline counselor and the urgent-help lines still take over in a crisis.'
+            ? 'Cloud mode: your words go directly from this device to the provider you configured (an OpenAI-compatible endpoint) — Anapausis runs no server and stores nothing. The offline counselor and the urgent-help lines still take over in a crisis.'
             : 'Counsel reads a local list of topics and answers with the King James Bible and practical steps. It is not a person, a pastor, or a therapist — for real weight, talk to a real person. If your words suggest danger, Counsel stops and shows urgent help lines for your country (English, French, and Cameroonian Pidgin are all read) instead of any advice. A normal AI can be switched on in Settings \u2192 AI (it uses your own provider key).') + '</p>' +
           '<div style="margin-top:8px">' + countrySelect + '</div>' +
         '</div>' +
@@ -951,7 +951,7 @@
         '<div class="w-step">' +
           '<div class="w-kicker">Welcome · 1 of 3</div>' +
           '<h1>A quieter browser,<br>set up in three choices.</h1>' +
-          '<p class="w-lead">Selah works like the browser you know — tabs, bookmarks, downloads — with two things you decide before you start: whether a calm news feed belongs on your start page, and how much of the faith side you want, if any. Nothing here is sent anywhere; every setting can be changed later in Settings.</p>' +
+          '<p class="w-lead">Anapausis works like the browser you know — tabs, bookmarks, downloads — with two things you decide before you start: whether a calm news feed belongs on your start page, and how much of the faith side you want, if any. Nothing here is sent anywhere; every setting can be changed later in Settings.</p>' +
           '<div class="btn-row w-actions"><button class="pill-btn" data-act="welcome-next">Continue ' + ico('i-arrow-right') + '</button></div>' +
         '</div>';
     } else if (step === 1) {
@@ -975,7 +975,7 @@
         '<div class="w-step">' +
           '<div class="w-kicker">Faith features · 3 of 3</div>' +
           '<h1>How much of the faith side?</h1>' +
-          '<p class="w-lead">Selah was built with Scripture at its center — but it is your browser, and none of it is required. The on-device Counsel advisor stays private in every mode.</p>' +
+          '<p class="w-lead">Anapausis was built with Scripture at its center — but it is your browser, and none of it is required. The on-device Counsel advisor stays private in every mode.</p>' +
           '<div class="w-cards three">' +
             '<button class="w-card' + ((s.faithMode || 'full') === 'full' ? ' picked' : '') + '" data-wsel="faith:full">' +
               '<strong>Everything</strong><span>Daily verse on the start page, Daily Scripture, reading plan, and Counsel.</span>' +
@@ -1012,7 +1012,7 @@
           '<h1>' + (searchBlocked ? 'This search was held back.' : 'Pause before going this way.') + '</h1>' +
           '<div class="blocked-host">' + ico(searchBlocked ? 'i-search' : 'i-lock') + esc(searchBlocked ? ('Search: “' + (info.searchQuery || '') + '”') : (info.host || info.url || '')) + '</div>' +
           '<p style="color:var(--ink-2);line-height:1.65">' + (searchBlocked
-            ? 'The search terms matched a category you asked Selah to filter. The search provider was not classified as a harmful site.'
+            ? 'The search terms matched a category you asked Anapausis to filter. The search provider was not classified as a harmful site.'
             : esc(info.blurb || 'This destination matched a category in your local Guard list.')) + '</p>' +
           '<blockquote class="scripture-quote" style="font-size:21px">“' + esc(v.text) + '”</blockquote>' +
           '<div class="scripture-ref">' + esc(v.ref) + ' · KJV</div>' +
@@ -1057,15 +1057,15 @@
         selectField('searchEngine', 'Default search engine', engines.map(e => [e.id, e.label]), s.searchEngine || 'duckduckgo', 'Safe search is enforced automatically.') +
         toggleField('blockTrackers', 'Tracker & Ad Filter', 'Blocks known advertising and tracking hosts. Some trackers may not be listed.', s.blockTrackers !== false) +
         toggleField('httpsOnly', 'HTTPS-First Mode', 'Upgrades plain http links to encrypted https whenever available.', s.httpsOnly !== false) +
-        toggleField('denyPermissions', 'Block site permission prompts', 'When off, Selah asks before camera, microphone, location, notifications, or screen sharing.', s.denyPermissions !== false) +
+        toggleField('denyPermissions', 'Block site permission prompts', 'When off, Anapausis asks before camera, microphone, location, notifications, or screen sharing.', s.denyPermissions !== false) +
         toggleField('restoreSession', 'Restore open tabs on startup', 'Pick up right where you left off across all workspaces.', s.restoreSession !== false) +
-        toggleField('checkUpdates', 'Look for updates', 'At most once a day, Selah asks the GitHub releases page whether a newer build exists. No account, no identifiers, no other automatic network request. Turn off for a fully offline browser.', s.checkUpdates !== false) +
-        toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Selah wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
+        toggleField('checkUpdates', 'Look for updates', 'At most once a day, Anapausis asks the GitHub releases page whether a newer build exists. No account, no identifiers, no other automatic network request. Turn off for a fully offline browser.', s.checkUpdates !== false) +
+        toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Anapausis wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
       '</div>';
     } else if (settingsCat === 'ai') {
       body = '<div class="glass-card settings-card"><h2>Counsel AI (optional)</h2>' +
-        '<p style="color:var(--ink-2);font-size:13.5px;line-height:1.65">The offline counselor needs none of this. Cloud mode adds a normal AI to Counsel using <strong>your own provider key</strong>: your words travel directly from this device to the endpoint you configure — Selah runs no server and stores nothing. Any OpenAI-compatible endpoint works (OpenAI, DeepSeek, Groq, OpenRouter, or a local LM Studio / Ollama server). Crisis wording always gets the urgent-help screen instead of the AI.</p>' +
-        toggleField('aiEnabled', 'Enable cloud AI for Counsel', 'Off by default. When on and a key is set, Counsel sends the last few messages to your chosen provider. Nothing else in Selah uses it.', s.aiEnabled === true) +
+        '<p style="color:var(--ink-2);font-size:13.5px;line-height:1.65">The offline counselor needs none of this. Cloud mode adds a normal AI to Counsel using <strong>your own provider key</strong>: your words travel directly from this device to the endpoint you configure — Anapausis runs no server and stores nothing. Any OpenAI-compatible endpoint works (OpenAI, DeepSeek, Groq, OpenRouter, or a local LM Studio / Ollama server). Crisis wording always gets the urgent-help screen instead of the AI.</p>' +
+        toggleField('aiEnabled', 'Enable cloud AI for Counsel', 'Off by default. When on and a key is set, Counsel sends the last few messages to your chosen provider. Nothing else in Anapausis uses it.', s.aiEnabled === true) +
         '<div class="btn-row" style="margin-top:8px">' +
           '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API base URL (OpenAI-compatible)</label>' +
           '<input class="text-input" style="width:100%" data-setting="aiBaseUrl" value="' + esc(s.aiBaseUrl || 'https://api.openai.com/v1') + '" spellcheck="false"></div>' +
@@ -1086,14 +1086,14 @@
         '<div class="btn-row">' +
           '<button class="pill-btn glass sm" data-act="history-clear">' + ico('i-trash') + ' Clear history</button>' +
           '<button class="pill-btn glass sm" data-act="clear-all">Reset local data</button>' +
-          '<button class="pill-btn ghost sm" data-act="open-about">About Selah</button>' +
+          '<button class="pill-btn ghost sm" data-act="open-about">About Anapausis</button>' +
         '</div>' +
       '</div>';
     }
 
     $('page-settings').innerHTML =
       '<div class="page-shell">' +
-        '<div class="page-header-glass"><div><h1>Settings</h1><p>Customize every detail of Selah. All preferences stay on your device.</p></div></div>' +
+        '<div class="page-header-glass"><div><h1>Settings</h1><p>Customize every detail of Anapausis. All preferences stay on your device.</p></div></div>' +
         '<div class="settings-layout">' +
           '<div class="glass-card settings-nav">' +
             navItems.map(n => '<button class="' + (settingsCat === n[0] ? 'active' : '') + '" data-settings-cat="' + n[0] + '">' + ico(n[2]) + '<span>' + n[1] + '</span></button>').join('') +
@@ -1112,24 +1112,24 @@
     if (!api.isElectron) {
       updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> update checks apply to the installed desktop app.</p>';
     } else if (u.available) {
-      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Update available:</strong> Selah ' + esc(u.latest || '') + ' is published (you have ' + esc(u.current || '') + '). ' +
+      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Update available:</strong> Anapausis ' + esc(u.latest || '') + ' is published (you have ' + esc(u.current || '') + '). ' +
         '<button class="pill-btn glass sm" data-act="update-open" style="margin-left:6px">Open the release page</button></p>';
     } else if (checked) {
-      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> you are up to date (checked ' + esc(checked) + ' against GitHub releases — the only automatic network call Selah makes, and it can be turned off in Settings).</p>';
+      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> you are up to date (checked ' + esc(checked) + ' against GitHub releases — the only automatic network call Anapausis makes, and it can be turned off in Settings).</p>';
     } else {
-      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> not checked yet. Selah checks GitHub releases at most once a day; it can be turned off in Settings.</p>';
+      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> not checked yet. Anapausis checks GitHub releases at most once a day; it can be turned off in Settings.</p>';
     }
     $('page-about').innerHTML =
       '<div class="page-shell" style="max-width:780px">' +
         '<div class="glass-card today-hero-card">' +
-          '<div class="kicker">Selah Browser · Version ' + esc(S.version || '2.0.0') + '</div>' +
+          '<div class="kicker">Anapausis Browser · Version ' + esc(S.version || '2.0.0') + '</div>' +
           '<h1 style="margin:10px 0 8px;font-size:28px">A browser first. Optional faith and focus tools.</h1>' +
-          '<p style="color:var(--ink-2);line-height:1.7">Selah is a Chromium desktop browser with ordinary browser tools first: navigation, tabs, workspaces, bookmarks, downloads, printing, history, and extension support. Scripture, soundscapes, and guardrails are optional additions.</p>' +
-          '<p style="color:var(--ink-2);line-height:1.7"><strong>Data handling:</strong> Selah does not operate a sync account or analytics service. Bookmarks, local history, settings, and Guard lists are stored on this device. To browse or search, your normal requests go to the website or search provider you choose; live news requests go to the listed publishers. This preview uses a local service to fetch search and article snapshots.</p>' +
-          '<p style="color:var(--ink-2);line-height:1.7"><strong>Extensions:</strong> Electron supports only a documented subset of Chrome extension APIs. Selah can load unpacked extension folders after you review their declared permissions; it does not install packed CRX files or promise compatibility with the Chrome Web Store.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7">Anapausis is a Chromium desktop browser with ordinary browser tools first: navigation, tabs, workspaces, bookmarks, downloads, printing, history, and extension support. Scripture, soundscapes, and guardrails are optional additions.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Data handling:</strong> Anapausis does not operate a sync account or analytics service. Bookmarks, local history, settings, and Guard lists are stored on this device. To browse or search, your normal requests go to the website or search provider you choose; live news requests go to the listed publishers. This preview uses a local service to fetch search and article snapshots.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Extensions:</strong> Electron supports only a documented subset of Chrome extension APIs. Anapausis can load unpacked extension folders after you review their declared permissions; it does not install packed CRX files or promise compatibility with the Chrome Web Store.</p>' +
           '<p style="color:var(--ink-2);line-height:1.7"><strong>Release status:</strong> This is a project preview, not a verified commercial publisher release. The bundled Authenticode signature uses a self-signed certificate and will not establish publisher trust in Windows.</p>' +
-          '<p style="color:var(--ink-2);line-height:1.7"><strong>Scripture:</strong> King James Version \u2014 public domain in the US. In the UK, rights in the Authorized Version are vested in the Crown (administered by Cambridge University Press), whose policy permits non-commercial use of up to 500 verses with attribution; Selah quotes 182, each marked KJV. Legal documents ship with the app: <strong>LICENSE</strong>, <strong>EULA</strong>, <strong>TERMS</strong>, <strong>PRIVACY-POLICY</strong>, <strong>THIRD-PARTY-NOTICES</strong> (also readable at github.com/chewankie62-commits/selah-browser).</p>' +
-          '<p style="color:var(--ink-2);line-height:1.7"><strong>Name:</strong> “Selah Browser” is a working title and has not been trademark-cleared. Do not treat this build as an official public product until the publisher identity, domain, and name are confirmed.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Scripture:</strong> King James Version \u2014 public domain in the US. In the UK, rights in the Authorized Version are vested in the Crown (administered by Cambridge University Press), whose policy permits non-commercial use of up to 500 verses with attribution; Anapausis quotes 182, each marked KJV. Legal documents ship with the app: <strong>LICENSE</strong>, <strong>EULA</strong>, <strong>TERMS</strong>, <strong>PRIVACY-POLICY</strong>, <strong>THIRD-PARTY-NOTICES</strong> (also readable at github.com/chewankie62-commits/anapausis).</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Name:</strong> “Anapausis Browser” is a working title and has not been trademark-cleared. Do not treat this build as an official public product until the publisher identity, domain, and name are confirmed.</p>' +
           updateLine +
           '<div class="btn-row" style="margin-top:18px">' +
             '<button class="pill-btn sm" data-act="open-settings">Open Settings</button>' +
@@ -1422,7 +1422,7 @@
       const t = activeTab();
       const s = S.settings || {};
       let secure = false;
-      let host = 'Selah Start Page';
+      let host = 'Anapausis Start Page';
       let origin = '';
       try {
         if (t && t.type === 'web') {
@@ -1441,11 +1441,11 @@
           ? '<div class="site-info-row"><span class="site-status-dot ' + (secure ? 'ok' : 'warn') + '"></span><span>' +
               (secure ? 'Encrypted connection (HTTPS)' : 'Not encrypted (HTTP)') +
             '</span></div>'
-          : '<div class="site-info-row"><span class="site-status-dot ok"></span><span>Local Selah page</span></div>') +
+          : '<div class="site-info-row"><span class="site-status-dot ok"></span><span>Local Anapausis page</span></div>') +
         '<div class="site-info-row"><span class="site-status-dot ' + (s.guardEnabled === false ? 'muted' : 'ok') + '"></span><span>Pure Web Guard ' + (s.guardEnabled === false ? 'off' : 'on · ' + esc(s.guardLevel || 'balanced')) + '</span></div>' +
         '<div class="site-info-row">' + ico('i-shield') + '<span>' + ((t && t.trackersBlocked) || 0) + ' trackers blocked for this tab</span></div>' +
         (savedPerms.length ? '<div class="site-permissions"><strong>Saved permissions</strong><span>' + esc(savedPerms.map(p => (p[0] === '!' ? 'Block ' : 'Allow ') + p.replace(/^!/, '')).join(' · ')) + '</span><button class="pill-btn ghost sm" data-act="site-permissions-reset" data-origin="' + esc(origin) + '">Reset</button></div>' : '') +
-        (t && t.private ? '<div class="site-private-note">Private tab: Selah does not add this visit to history. Sites you visit and your network provider can still see the connection.</div>' : '') +
+        (t && t.private ? '<div class="site-private-note">Private tab: Anapausis does not add this visit to history. Sites you visit and your network provider can still see the connection.</div>' : '') +
         (t && t.type === 'web'
           ? '<div class="btn-row" style="margin-top:12px">' +
               '<button class="pill-btn glass sm" data-act="site-block">Block domain</button>' +
@@ -1523,7 +1523,7 @@
     if (!force && body.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
 
     const titles = { customize: 'Easy Setup', extensions: 'Extensions', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' };
-    $('panel-title').textContent = titles[panelOpen] || 'Selah';
+    $('panel-title').textContent = titles[panelOpen] || 'Anapausis';
     Array.prototype.forEach.call($('panel-tabs').children, b => b.classList.toggle('active', b.dataset.panel === panelOpen));
 
     if (panelOpen === 'customize') {
@@ -1638,7 +1638,7 @@
       ['sep'],
       ['item','Easy Setup & Customize','','i-sliders','customize'],
       ['item','Settings','Ctrl+,','i-settings','settings'],
-      ['item','About Selah','','i-info','about']
+      ['item','About Anapausis','','i-info','about']
     ];
     $('menu').innerHTML = items.map(it =>
       it[0] === 'sep' ? '<div class="menu-sep"></div>' :
@@ -1715,10 +1715,10 @@
   }
 
   function exportBookmarksInPreview() {
-    const blob = new Blob([BM.exportNetscape(S.bookmarks || [], 'Selah Bookmarks')], { type: 'text/html;charset=utf-8' });
+    const blob = new Blob([BM.exportNetscape(S.bookmarks || [], 'Anapausis Bookmarks')], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'Selah Bookmarks.html';
+    a.download = 'Anapausis Bookmarks.html';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 0);
   }
@@ -1727,7 +1727,7 @@
     const setupName = releaseArtifact('Setup');
     const portableName = releaseArtifact('Portable');
     openModal(
-      '<div class="pop-head" style="margin-bottom:12px"><h2>Get Selah for Windows</h2><button class="omni-btn" data-act="close-modal">' + ico('i-close') + '</button></div>' +
+      '<div class="pop-head" style="margin-bottom:12px"><h2>Get Anapausis for Windows</h2><button class="omni-btn" data-act="close-modal">' + ico('i-close') + '</button></div>' +
       '<p class="pop-sub">Windows 10/11 x64 project preview · Version ' + esc(S.version || '2.0.0') + '. Includes Chromium, browser essentials, local settings, and optional faith features. This is not yet a verified commercial publisher release.</p>' +
       '<div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">' +
         '<a class="sound-row" href="../dist/' + esc(setupName) + '" download="' + esc(setupName) + '" style="text-decoration:none">' +
@@ -2229,8 +2229,8 @@
           showToast(api.isElectron ? 'Checking GitHub releases…' : 'Update checks run in the installed app');
           if (api.isElectron) {
             const r = await call('update:check', {});
-            if (r && r.available) showToast('Selah ' + r.latest + ' is available', 'success');
-            else if (r) showToast('Selah is up to date', 'success');
+            if (r && r.available) showToast('Anapausis ' + r.latest + ' is available', 'success');
+            else if (r) showToast('Anapausis is up to date', 'success');
             else showToast('Could not reach GitHub releases', 'error');
             const at = activeTab();
             if (at && at.internalName === 'about') renderViewport();

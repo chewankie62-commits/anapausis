@@ -22,7 +22,7 @@ if [ -z "$SIGN_PFX" ]; then
     openssl req -x509 -newkey rsa:3072 -sha256 -days 1095 -nodes \
       -keyout "$CERT_DIR/selah-project-selfsigned.key" \
       -out "$CER" \
-      -subj "/CN=Selah Browser Project (Self-Signed)/O=Selah Browser Project" \
+      -subj "/CN=Anapausis Browser Project (Self-Signed)/O=Anapausis Browser Project" \
       -addext "basicConstraints=critical,CA:FALSE" \
       -addext "keyUsage=critical,digitalSignature" \
       -addext "extendedKeyUsage=codeSigning"
@@ -35,7 +35,7 @@ fi
 
 export SELAH_SIGN_PFX="$SIGN_PFX"
 export SELAH_SIGN_PASS="$SIGN_PASS"
-export SELAH_SIGN_NAME="${SELAH_SIGN_NAME:-Selah Browser Project}"
+export SELAH_SIGN_NAME="${SELAH_SIGN_NAME:-Anapausis Browser Project}"
 
 npm run check
 
@@ -44,7 +44,7 @@ env -u CSC_LINK -u CSC_KEY_PASSWORD CSC_IDENTITY_AUTO_DISCOVERY=false \
   npx electron-builder --win --x64 --publish never
 
 if [ -f "$JSIGN" ] && [ -f "$SELAH_SIGN_PFX" ]; then
-  for exe in "$ROOT/dist/Selah-Setup-$VERSION.exe" "$ROOT/dist/Selah-Portable-$VERSION.exe"; do
+  for exe in "$ROOT/dist/Anapausis-Setup-$VERSION.exe" "$ROOT/dist/Anapausis-Portable-$VERSION.exe"; do
     if [ -f "$exe" ]; then
       echo "Authenticode-signing $(basename "$exe")..."
       java -jar "$JSIGN" \

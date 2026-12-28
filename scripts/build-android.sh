@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build the Selah Android APK without Gradle:
+# Build the Anapausis Android APK without Gradle:
 #   aapt2 (resources+manifest) -> javac (android.jar) -> d8 (dex) -> zip -> zipalign -> apksigner
-# Output: dist/Selah-<version>.apk (signed with the project release keystore).
+# Output: dist/Anapausis-<version>.apk (signed with the project release keystore).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -57,7 +57,7 @@ if [ ! -f "$PROJ/selah-release.keystore" ]; then
   keytool -genkeypair -keystore "$PROJ/selah-release.keystore" -alias selah \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass selah-android-2026 -keypass selah-android-2026 \
-    -dname "CN=Selah Browser Project, O=Selah Browser Project"
+    -dname "CN=Anapausis Browser Project, O=Anapausis Browser Project"
 fi
 
 mkdir -p "$ROOT/dist"
@@ -65,9 +65,9 @@ mkdir -p "$ROOT/dist"
   --ks "$PROJ/selah-release.keystore" \
   --ks-key-alias selah \
   --ks-pass pass:selah-android-2026 \
-  --out "$ROOT/dist/Selah-$VERSION.apk" \
+  --out "$ROOT/dist/Anapausis-$VERSION.apk" \
   "$OUT/aligned.apk"
 
-"$BT/apksigner" verify "$ROOT/dist/Selah-$VERSION.apk"
-echo "APK built and signed: dist/Selah-$VERSION.apk"
-ls -lh "$ROOT/dist/Selah-$VERSION.apk"
+"$BT/apksigner" verify "$ROOT/dist/Anapausis-$VERSION.apk"
+echo "APK built and signed: dist/Anapausis-$VERSION.apk"
+ls -lh "$ROOT/dist/Anapausis-$VERSION.apk"

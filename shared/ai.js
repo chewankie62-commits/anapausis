@@ -1,9 +1,9 @@
-/* Selah AI — optional, bring-your-own-key cloud assistant.
+/* Anapausis AI — optional, bring-your-own-key cloud assistant.
  *
  * The offline Counsel engine is the default and needs nothing from the
  * network. If the user turns on cloud mode and stores their own provider key,
  * conversations go DIRECTLY from this device to the provider they chose —
- * there is no Selah server in between, no proxy, and no analytics. The key
+ * there is no Anapausis server in between, no proxy, and no analytics. The key
  * lives in the local profile only.
  *
  * Any OpenAI-compatible chat endpoint works (OpenAI, DeepSeek, Groq, OpenRouter,
@@ -51,7 +51,7 @@
     if (!convo.length) return { error: 'no-messages' };
     convo.unshift({
       role: 'system',
-      content: 'You are the optional cloud mode of Selah Counsel, part of a small privacy-focused browser. ' +
+      content: 'You are the optional cloud mode of Anapausis Counsel, part of a small privacy-focused browser. ' +
         'Be calm, concrete, and honest about uncertainty. Keep answers short (under 180 words) unless asked for detail. ' +
         'If someone mentions suicide, self-harm, overdose, or abuse, respond with care and point to real help: ' +
         'in the US call or text 988; in Cameroon call or text 1511; in France call 3114; in the UK call Samaritans 116 123; ' +

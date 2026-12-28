@@ -1,4 +1,4 @@
-/* Selah PDF editor — view, annotate (text / highlight / whiteout), fill forms,
+/* Anapausis PDF editor — view, annotate (text / highlight / whiteout), fill forms,
  * and save. Everything runs on this device: pdf.js renders, pdf-lib writes.
  * pdf.js is Apache-2.0; pdf-lib is MIT — both bundled locally, no CDN. */
 (function () {

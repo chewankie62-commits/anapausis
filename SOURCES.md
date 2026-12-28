@@ -2,7 +2,7 @@
 
 ## Live News Feeds
 
-Selah fetches these publicly reachable publisher RSS feeds for the News page. Headlines and snippets are publisher-provided; selecting a story opens the source's site. Feed availability, categories, and publisher access rules can change.
+Anapausis fetches these publicly reachable publisher RSS feeds for the News page. Headlines and snippets are publisher-provided; selecting a story opens the source's site. Feed availability, categories, and publisher access rules can change.
 
 | Source | Topic | Feed |
 | --- | --- | --- |
@@ -20,11 +20,11 @@ The app does not own or endorse reporting from these organizations. Cached fallb
 
 ## Scripture
 
-Daily and themed quotations use the King James Version, which is public domain in the United States. The original practical notes in Selah are not a substitute for pastoral, clinical, or professional advice.
+Daily and themed quotations use the King James Version, which is public domain in the United States. The original practical notes in Anapausis are not a substitute for pastoral, clinical, or professional advice.
 
 ## Browser Design References
 
-Browser conventions were reviewed against official help/documentation from Chrome, Edge, Vivaldi, Electron, and Chrome for Developers. Selah is an independent project and is not affiliated with those products. The design intentionally uses its own layout and iconography.
+Browser conventions were reviewed against official help/documentation from Chrome, Edge, Vivaldi, Electron, and Chrome for Developers. Anapausis is an independent project and is not affiliated with those products. The design intentionally uses its own layout and iconography.
 
 - [Chrome: import and export bookmarks](https://support.google.com/chrome/answer/96816?hl=en)
 - [Edge: tracking prevention levels and site exceptions](https://support.microsoft.com/en-us/edge/learn-about-tracking-prevention-in-microsoft-edge)

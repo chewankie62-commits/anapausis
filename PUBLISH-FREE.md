@@ -1,4 +1,4 @@
-# Publish Selah for $0
+# Publish Anapausis for $0
 
 Every fee people talk about is optional. Here is the no-cost path, end to end.
 
@@ -17,19 +17,19 @@ Every fee people talk about is optional. Here is the no-cost path, end to end.
 (Alternative: Vercel — push `web/` to a GitHub repo and import it at vercel.com/new. The included `vercel.json` + `api/` folder make the live search/news work there too. GitHub Pages also works but has no serverless functions.)
 
 ### 2. Host the binaries — GitHub Releases (free, ~10 minutes)
-1. Create a free account at github.com, then a new **public** repository named `selah-browser`.
+1. Create a free account at github.com, then a new **public** repository named `anapausis`.
 2. On the repo page: **Releases → Draft a new release**.
-3. Tag `v2.1.0`, title "Selah 2.1.0 — first public preview".
+3. Tag `v2.1.0`, title "Anapausis 2.1.0 — first public preview".
 4. Drag these files from `dist/` into the attachment box:
-   - `Selah-Setup-2.1.0.exe`
-   - `Selah-Portable-2.1.0.exe`
-   - `Selah-2.1.0.apk`
-   - `Selah-2.1.0-Linux-x86_64.AppImage`
-   - `Selah-2.1.0-macOS-arm64.zip`
-   - `Selah-2.1.0-macOS-x64.zip`
+   - `Anapausis-Setup-2.1.0.exe`
+   - `Anapausis-Portable-2.1.0.exe`
+   - `Anapausis-2.1.0.apk`
+   - `Anapausis-2.1.0-Linux-x86_64.AppImage`
+   - `Anapausis-2.1.0-macOS-arm64.zip`
+   - `Anapausis-2.1.0-macOS-x64.zip`
 5. Paste the SHA-256 hashes (from the site footer or `sha256sum dist/*`) into the release notes.
 6. Publish. Every file gets a permanent URL:
-   `https://github.com/<your-username>/selah-browser/releases/latest/download/<filename>`
+   `https://github.com/<your-username>/anapausis/releases/latest/download/<filename>`
 
 ### 3. Point the site at your release (2 minutes)
 Edit `web/releases.json` — replace `YOUR-USERNAME` with your GitHub username — and re-drag the folder onto Netlify (or push to GitHub). Done: every download button on the site now works.

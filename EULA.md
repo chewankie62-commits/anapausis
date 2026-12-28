@@ -1,4 +1,4 @@
-# Selah — End User License Agreement (installers)
+# Anapausis — End User License Agreement (installers)
 
 **Version 2.1.0 · 2026-12-23**
 
@@ -6,7 +6,7 @@ This is the agreement for the **installed application** (the Windows installers,
 
 ## 1. Grant
 
-Selah Browser Project grants you a free, worldwide, perpetual license to install and run the Selah application on any devices you control, for any lawful purpose. You may also use, copy, modify, and redistribute it under the MIT License in `LICENSE`.
+Anapausis Browser Project grants you a free, worldwide, perpetual license to install and run the Anapausis application on any devices you control, for any lawful purpose. You may also use, copy, modify, and redistribute it under the MIT License in `LICENSE`.
 
 ## 2. What the software does (summary)
 

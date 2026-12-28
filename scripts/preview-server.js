@@ -1,8 +1,8 @@
 'use strict';
-/* Zero-dependency local preview server for Selah Browser Preview (port 8080).
+/* Zero-dependency local preview server for Anapausis Browser Preview (port 8080).
  * Serves static workspace assets AND provides:
- *   - /api/search?q=...  -> live safe web search (filtered by Selah Guard)
- *   - /api/browse?url=... -> live safe webpage reader (filtered by Selah Guard,
+ *   - /api/search?q=...  -> live safe web search (filtered by Anapausis Guard)
+ *   - /api/browse?url=... -> live safe webpage reader (filtered by Anapausis Guard,
  *     counts & strips trackers, extracts readable headings/paragraphs/links)
  */
 const http = require('http');
@@ -51,12 +51,12 @@ function isPublicFile(rel) {
   if (rel.startsWith('dist/')) {
     const basename = path.basename(rel);
     const allowed = [
-      `Selah-Setup-${pkg.version}.exe`,
-      `Selah-Portable-${pkg.version}.exe`,
-      `Selah-${pkg.version}.apk`,
-      `Selah-${pkg.version}-Linux-x86_64.AppImage`,
-      `Selah-${pkg.version}-macOS-arm64.zip`,
-      `Selah-${pkg.version}-macOS-x64.zip`
+      `Anapausis-Setup-${pkg.version}.exe`,
+      `Anapausis-Portable-${pkg.version}.exe`,
+      `Anapausis-${pkg.version}.apk`,
+      `Anapausis-${pkg.version}-Linux-x86_64.AppImage`,
+      `Anapausis-${pkg.version}-macOS-arm64.zip`,
+      `Anapausis-${pkg.version}-macOS-x64.zip`
     ];
     return allowed.includes(basename) && path.dirname(rel) === 'dist';
   }
@@ -261,7 +261,7 @@ async function liveBrowsePage(targetUrl) {
     blocks.push({ tag, text: text.slice(0, 900) });
   }
 
-  /* Extract clean safe links so the user can keep clicking around the web inside Selah */
+  /* Extract clean safe links so the user can keep clicking around the web inside Anapausis */
   const links = [];
   const seenUrls = new Set();
   const linkRe = /<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -371,12 +371,12 @@ function sha256File(filePath) {
 async function getFileChecksums() {
   const version = pkg.version;
     const names = [
-      `Selah-Setup-${version}.exe`,
-      `Selah-Portable-${version}.exe`,
-      `Selah-${version}.apk`,
-      `Selah-${version}-Linux-x86_64.AppImage`,
-      `Selah-${version}-macOS-arm64.zip`,
-      `Selah-${version}-macOS-x64.zip`
+      `Anapausis-Setup-${version}.exe`,
+      `Anapausis-Portable-${version}.exe`,
+      `Anapausis-${version}.apk`,
+      `Anapausis-${version}-Linux-x86_64.AppImage`,
+      `Anapausis-${version}-macOS-arm64.zip`,
+      `Anapausis-${version}-macOS-x64.zip`
     ];
   const newestMtime = names.reduce((m, name) => {
     const p = path.join(ROOT, 'dist', name);
@@ -397,14 +397,14 @@ async function getFileChecksums() {
 async function getReleaseInfo() {
   const files = await getFileChecksums();
   return {
-    product: pkg.productName || 'Selah',
+    product: pkg.productName || 'Anapausis',
     version: pkg.version,
     platforms: [
-      { platform: 'Windows 10/11 x64', artifact: `Selah-Setup-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
-      { platform: 'Windows 10/11 x64 (portable)', artifact: `Selah-Portable-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
-      { platform: 'Linux x64', artifact: `Selah-${pkg.version}-Linux-x86_64.AppImage`, signing: 'Unsigned' },
-      { platform: 'macOS 11+ (Apple silicon & Intel)', artifact: `Selah-${pkg.version}-macOS-*.zip`, signing: 'Unsigned; notarization requires an Apple Developer ID' },
-      { platform: 'Android 7+ (APK)', artifact: `Selah-${pkg.version}.apk`, signing: 'Self-signed release keystore' },
+      { platform: 'Windows 10/11 x64', artifact: `Anapausis-Setup-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
+      { platform: 'Windows 10/11 x64 (portable)', artifact: `Anapausis-Portable-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
+      { platform: 'Linux x64', artifact: `Anapausis-${pkg.version}-Linux-x86_64.AppImage`, signing: 'Unsigned' },
+      { platform: 'macOS 11+ (Apple silicon & Intel)', artifact: `Anapausis-${pkg.version}-macOS-*.zip`, signing: 'Unsigned; notarization requires an Apple Developer ID' },
+      { platform: 'Android 7+ (APK)', artifact: `Anapausis-${pkg.version}.apk`, signing: 'Self-signed release keystore' },
       { platform: 'iOS/iPadOS', artifact: null, signing: 'Not available: Apple requires iOS browsers to use WebKit and build natively with Xcode; Chromium code cannot ship on iOS.' }
     ],
     channel: 'Preview build',
@@ -496,7 +496,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('Selah Preview Server listening on http://0.0.0.0:' + PORT);
+  console.log('Anapausis Preview Server listening on http://0.0.0.0:' + PORT);
   console.log('[preview] feed sources: ' + browserData.RSS_FEEDS.map(f => f.source + ' <' + f.url + '>').join(' | '));
   process.send && process.send('ready');
 });

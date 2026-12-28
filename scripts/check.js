@@ -100,7 +100,7 @@ ok('verse of the day is stable', d1.ref === d2.ref && d1.text === d2.text);
 const pick = content.pickForTheme('temptation', 'example');
 ok('thematic pick returns verse and note', Boolean(pick.verse && pick.advice));
 
-/* ---------- Selah Counsel (on-device advisor) ---------- */
+/* ---------- Anapausis Counsel (on-device advisor) ---------- */
 section('Counsel');
 const c1 = counsel.reply('I keep looking at porn and I cannot stop');
 ok('detects purity struggle', c1.theme === 'purity' && c1.verse && c1.advice, c1.theme);
@@ -308,7 +308,7 @@ ok('rail has an expand state wired to settings', cssSrc.includes('.left-rail.exp
 section('Update check & network inventory');
 const mainSrc = fs.readFileSync('electron/main.js', 'utf8');
 ok('exactly one https.get call site in the main process', (mainSrc.match(/https\.get\(/g) || []).length === 1);
-ok('update check points at the GitHub releases API', mainSrc.includes('api.github.com/repos/chewankie62-commits/selah-browser/releases/latest'));
+ok('update check points at the GitHub releases API', mainSrc.includes('api.github.com/repos/chewankie62-commits/anapausis/releases/latest'));
 ok('update check is throttled to once per 20 hours', mainSrc.includes('20 * 60 * 60 * 1000'));
 ok('update check honors the off switch', mainSrc.includes("checkUpdates === false") && storeSrc.includes('checkUpdates: true'));
 ok('manual update check + release-page IPC exist', mainSrc.includes("case 'update:check'") && mainSrc.includes("case 'update:open'"));
@@ -321,7 +321,7 @@ ok('PRIVACY.md documents the update check, its off switch, and the request inven
 const feedHosts = B.RSS_FEEDS.map(f => new URL(f.url).hostname);
 ok('PRIVACY.md lists every publisher feed host', feedHosts.every(h => privacyMd.toLowerCase().includes(h.replace(/^www\./, ''))));
 const siteSrc = fs.readFileSync('web-vercel/index.html', 'utf8');
-ok('site FAQ states the connection inventory and the update switch', siteSrc.includes('What does Selah ever connect to?') && siteSrc.includes('turn it off in Settings'));
+ok('site FAQ states the connection inventory and the update switch', siteSrc.includes('What does Anapausis ever connect to?') && siteSrc.includes('turn it off in Settings'));
 ok('site verse counts match the shipped content', siteSrc.includes('182 verses, 72 pieces of advice'));
 
 /* ---------- Crisis corpus (169 phrases, exact hit rate) ---------- */
@@ -370,7 +370,7 @@ ok('main process wires ai:chat, ai:status and electron-updater', (() => {
 })());
 ok('package build publishes to the project GitHub repo', (() => {
   const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-  return p.build.publish.provider === 'github' && p.build.publish.repo === 'selah-browser';
+  return p.build.publish.provider === 'github' && p.build.publish.repo === 'anapausis';
 })());
 
 /* ---------- Security audit (Phase 2) ---------- */

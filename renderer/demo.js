@@ -1,4 +1,4 @@
-/* Selah — browser preview adapter.
+/* Anapausis — browser preview adapter.
  * In the Electron app, preload.js provides window.selah and this file does
  * nothing. In a plain browser preview, it simulates the exact same IPC API
  * with workspaces, speed dial, extensions, news, and localStorage persistence.
@@ -105,10 +105,10 @@
   function isInternal(url) { return /^selah:\/\//i.test(String(url || '')); }
   function pageTitle(url) {
     return ({
-      newtab: 'Start Page', welcome: 'Welcome', blocked: 'Held back', today: 'Daily Counsel', counsel: 'Selah Counsel', reader: 'Reader view',
+      newtab: 'Start Page', welcome: 'Welcome', blocked: 'Held back', today: 'Daily Counsel', counsel: 'Anapausis Counsel', reader: 'Reader view',
       news: 'News', extensions: 'Extensions', settings: 'Settings',
-      about: 'About Selah', error: 'Could not load'
-    })[internalName(url)] || 'Selah';
+      about: 'About Anapausis', error: 'Could not load'
+    })[internalName(url)] || 'Anapausis';
   }
   function hostTitle(url) { return G.hostnameOf(url).replace(/^www\./, '') || 'Start Page'; }
 
@@ -372,7 +372,7 @@
       applyHistEntry(t, t.hist[t.histIndex]);
     } else if (action === 'print' || action === 'save') {
       if (action === 'print' && typeof window.print === 'function') window.print();
-      else emit('toast', { text: 'Download Selah for Windows for native Save Page As' });
+      else emit('toast', { text: 'Download Anapausis for Windows for native Save Page As' });
     }
     return state(true);
   }

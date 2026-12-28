@@ -438,7 +438,7 @@ async function aiChat(payload) {
 /* ------------------------------------------------------------------ */
 
 const UPDATE_CHECK_URL = process.env.SELAH_UPDATE_URL ||
-  'https://api.github.com/repos/chewankie62-commits/selah-browser/releases/latest';
+  'https://api.github.com/repos/chewankie62-commits/anapausis/releases/latest';
 const UPDATE_CHECK_INTERVAL_MS = 20 * 60 * 60 * 1000; /* at most once every 20 h */
 let updateInfo = null;
 
@@ -481,7 +481,7 @@ async function checkForUpdates(manual) {
       current: app.getVersion(),
       checkedAt: Date.now()
     };
-    if (available) toast('Selah ' + latest + ' is available — open About for the download page.', 'info');
+    if (available) toast('Anapausis ' + latest + ' is available — open About for the download page.', 'info');
   } catch (err) {
     /* No release published yet, offline, or rate-limited: stay silent. */
     updateInfo = { available: false, latest: null, url: '', current: app.getVersion(), checkedAt: Date.now() };
@@ -520,7 +520,7 @@ function attachView(view) {
     if (MODERN_VIEW) win.contentView.addChildView(view);
     else win.addBrowserView(view);
   } catch (err) {
-    console.error('[Selah] attachView:', err.message);
+    console.error('[Anapausis] attachView:', err.message);
   }
 }
 
@@ -627,7 +627,7 @@ function checkUrl(t, url) {
     t.blockedInfo = null;
     t.errorInfo = {
       code: 'SELAH_SCHEME_BLOCKED',
-      description: 'Selah does not open “' + guard.schemeOf(url) + '” addresses for safety. Only web (http/https) addresses can be loaded.',
+      description: 'Anapausis does not open “' + guard.schemeOf(url) + '” addresses for safety. Only web (http/https) addresses can be loaded.',
       url
     };
     refreshVisibleView();
@@ -741,7 +741,7 @@ function attachViewEvents(t) {
    * with one-click recovery, and the session is preserved for restore. */
   wc.on('render-process-gone', (event, details) => {
     if (details.reason === 'clean-exit') return;
-    console.warn('[Selah] renderer gone:', details.reason, details.exitCode);
+    console.warn('[Anapausis] renderer gone:', details.reason, details.exitCode);
     destroyView(t);
     t.type = 'internal';
     t.url = 'selah://error';
@@ -938,10 +938,10 @@ function pageTitle(url) {
     news: 'News',
     extensions: 'Extensions',
     settings: 'Settings',
-    about: 'About Selah',
+    about: 'About Anapausis',
     reader: 'Reader view',
     error: 'Could not load'
-  })[n] || 'Selah';
+  })[n] || 'Anapausis';
 }
 
 function closeTab(id) {
@@ -1151,7 +1151,7 @@ function navigate(input, id) {
     t.blockedInfo = null;
     t.errorInfo = {
       code: 'SELAH_SCHEME_BLOCKED',
-      description: 'Selah does not open that kind of address for safety. Enter a web address (https://…) or a search instead.',
+      description: 'Anapausis does not open that kind of address for safety. Enter a web address (https://…) or a search instead.',
       url: String(input).slice(0, 200)
     };
     refreshVisibleView();
@@ -1545,10 +1545,10 @@ function setupSessionFor(targetSession) {
   }
   enforceYouTubeRestricted();
 
-  /* Certificate errors fail closed: no bypass switch exists in Selah. */
+  /* Certificate errors fail closed: no bypass switch exists in Anapausis. */
   app.on('certificate-error', (event, wc, url, error, certificate, callback) => {
     event.preventDefault();
-    console.warn('[Selah] certificate error (' + error + '):', url);
+    console.warn('[Anapausis] certificate error (' + error + '):', url);
     if (wc && !wc.isDestroyed() && wc !== (win && win.webContents)) {
       const owner = tabs.find(t => t.wc && t.wc.id === wc.id);
       if (owner) {
@@ -1558,7 +1558,7 @@ function setupSessionFor(targetSession) {
         owner.title = 'Connection blocked';
         owner.errorInfo = {
           code: 'SELAH_CERT_ERROR',
-          description: 'The site\u2019s security certificate could not be verified (' + error + '). Selah never skips certificate checks.',
+          description: 'The site\u2019s security certificate could not be verified (' + error + '). Anapausis never skips certificate checks.',
           url
         };
         refreshVisibleView();
@@ -1587,7 +1587,7 @@ function setupSessionFor(targetSession) {
       type: 'question',
       title: 'Website permission',
       message: origin + ' wants to use ' + permission.replace('-', ' ') + '.',
-      detail: 'Allow only if you started this action and trust the site. Permission is blocked by default in Selah.',
+      detail: 'Allow only if you started this action and trust the site. Permission is blocked by default in Anapausis.',
       buttons: privateRequest ? ['Block', 'Allow once'] : ['Block once', 'Allow once', 'Always block for this site', 'Always allow for this site'],
       defaultId: 0,
       cancelId: 0,
@@ -1636,10 +1636,10 @@ function setupSessionFor(targetSession) {
 
   targetSession.on('will-download', (event, item, webContents) => {
     const name = (item.getFilename() || 'download').replace(/[\\/:*?"<>|]/g, '_');
-    /* Executable downloads get an explicit "Selah scanned nothing" warning. */
+    /* Executable downloads get an explicit "Anapausis scanned nothing" warning. */
     const DANGEROUS = ['.exe', '.msi', '.bat', '.cmd', '.ps1', '.scr', '.vbs', '.js', '.jar', '.apk', '.msix', '.hta'];
     if (DANGEROUS.includes(path.extname(name).toLowerCase())) {
-      toast(name + ' is an executable file. Selah cannot scan it — only open it if you trust where it came from.', 'error');
+      toast(name + ' is an executable file. Anapausis cannot scan it — only open it if you trust where it came from.', 'error');
     }
     const filePath = uniquePath(downloadsDir(), name);
     item.setSavePath(filePath);
@@ -1817,7 +1817,7 @@ function registerIpc() {
             type: 'warning',
             title: 'Review Chrome Extension Permissions',
             message: 'Load “' + (manifest.name || path.basename(dir)) + '”?',
-            detail: 'Selah supports a subset of Chrome extension APIs. Review this extension before enabling it.\n\nDeclared access:\n' + permissionText,
+            detail: 'Anapausis supports a subset of Chrome extension APIs. Review this extension before enabling it.\n\nDeclared access:\n' + permissionText,
             buttons: ['Cancel', 'Load extension'],
             defaultId: 0,
             cancelId: 0,
@@ -1958,10 +1958,10 @@ function registerIpc() {
         return statePayload(true);
       }
       case 'bookmark:export': {
-        const html = bookmarksFile.exportNetscape(store.get('bookmarks') || [], 'Selah Bookmarks');
+        const html = bookmarksFile.exportNetscape(store.get('bookmarks') || [], 'Anapausis Bookmarks');
         const res = await dialog.showSaveDialog(win, {
-          title: 'Export Selah bookmarks',
-          defaultPath: path.join(app.getPath('documents'), 'Selah Bookmarks.html'),
+          title: 'Export Anapausis bookmarks',
+          defaultPath: path.join(app.getPath('documents'), 'Anapausis Bookmarks.html'),
           filters: [{ name: 'HTML bookmarks', extensions: ['html'] }]
         });
         if (!res.canceled && res.filePath) {
@@ -2059,7 +2059,7 @@ function registerIpc() {
          * handler abuse (ms-msdt:, search-ms:, file:, etc.) from a page. */
         const external = String(payload.url || '');
         if (/^https?:\/\//i.test(external)) shell.openExternal(external);
-        else toast('Selah only opens web links externally.', 'guard');
+        else toast('Anapausis only opens web links externally.', 'guard');
         return true;
       }
       case 'clipboard:write': clipboard.writeText(payload.text || ''); return true;
@@ -2067,7 +2067,7 @@ function registerIpc() {
       case 'app:reload-ui': win && win.webContents.reload(); return true;
       case 'app:devtools': win && win.webContents.openDevTools({ mode: 'detach' }); return true;
       default:
-        console.warn('[Selah] Unknown action:', action);
+        console.warn('[Anapausis] Unknown action:', action);
         return null;
     }
   });
@@ -2087,7 +2087,7 @@ function createWindow() {
     backgroundColor: '#e9edea',
     show: false,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    title: 'Selah',
+    title: 'Anapausis',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -2149,12 +2149,12 @@ if (!gotLock) {
       if (autoUpdater && !throttled) {
         autoUpdater.on('update-downloaded', (info) => {
           markChecked();
-          toast('Selah ' + (info && info.version ? info.version : 'update') + ' downloaded — it installs next time you quit.', 'success');
+          toast('Anapausis ' + (info && info.version ? info.version : 'update') + ' downloaded — it installs next time you quit.', 'success');
           sendState(true);
         });
         autoUpdater.on('update-not-available', markChecked);
-        autoUpdater.on('error', (err) => { markChecked(); console.warn('[Selah] auto-update:', err && err.message); });
-        autoUpdater.checkForUpdates().catch((err) => console.warn('[Selah] auto-update:', err && err.message));
+        autoUpdater.on('error', (err) => { markChecked(); console.warn('[Anapausis] auto-update:', err && err.message); });
+        autoUpdater.checkForUpdates().catch((err) => console.warn('[Anapausis] auto-update:', err && err.message));
       } else if (!throttled) {
         setTimeout(() => { checkForUpdates(false); }, 4000);
       }

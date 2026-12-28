@@ -1,4 +1,4 @@
-/* Selah Counsel — an on-device, Scripture-anchored advisor.
+/* Anapausis Counsel — an on-device, Scripture-anchored advisor.
  * It reads what you write, senses the struggle, and answers with a KJV verse,
  * plain-spoken advice, and concrete steps. It runs entirely offline, sends
  * nothing anywhere, and is honest about what it is: not a person, not a
@@ -295,7 +295,7 @@
       return 'Please do not carry this alone tonight.\n' +
         '1. Call your local emergency number now.\n' +
         '2. Tell one person you trust tonight — tonight, not tomorrow.\n' +
-        '3. Find your country\u2019s crisis line in the international directory: iasp.info/crisis-centres-helplines (the only listing Selah links to, because it is maintained by the International Association for Suicide Prevention).';
+        '3. Find your country\u2019s crisis line in the international directory: iasp.info/crisis-centres-helplines (the only listing Anapausis links to, because it is maintained by the International Association for Suicide Prevention).';
     }
     var out = ['Please do not carry this alone tonight. Call now — free and confidential:'];
     for (var i = 0; i < lines.length; i++) {

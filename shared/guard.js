@@ -1,4 +1,4 @@
-/* Selah Guard — on-device, transparent URL classification.
+/* Anapausis Guard — on-device, transparent URL classification.
  * Nothing here phones home. All lists are local, visible and editable in Settings.
  * This is a coarse hostname/URL filter, not a content scanner: it is a fence,
  * not a guarantee. The user can always allow a domain or turn the Guard off.

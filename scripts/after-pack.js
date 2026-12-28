@@ -1,6 +1,6 @@
 'use strict';
 /* Patches the Windows executable icon & version metadata using pure-JS resedit
- * (no Wine required) and Authenticode-signs the inner Selah.exe with jsign
+ * (no Wine required) and Authenticode-signs the inner Anapausis.exe with jsign
  * when a signing PFX is supplied. A local self-signed certificate is a build
  * test, not a verified publisher identity.
  */
@@ -43,12 +43,12 @@ module.exports = async function afterPack(context) {
     vi.setFileVersion(parts[0] || 1, parts[1] || 0, parts[2] || 0, 0, 1033);
     vi.setProductVersion(parts[0] || 1, parts[1] || 0, parts[2] || 0, 0, 1033);
     vi.setStringValues({ lang: 1033, codepage: 1200 }, {
-      ProductName: 'Selah',
-      FileDescription: 'Selah Browser — Chromium web browser',
-      CompanyName: 'Selah Browser Project',
+      ProductName: 'Anapausis',
+      FileDescription: 'Anapausis Browser — Chromium web browser',
+      CompanyName: 'Anapausis Browser Project',
       LegalCopyright: pkg.copyright,
-      OriginalFilename: 'Selah.exe',
-      InternalName: 'Selah',
+      OriginalFilename: 'Anapausis.exe',
+      InternalName: 'Anapausis',
       FileVersion: pkg.version,
       ProductVersion: pkg.version
     });
@@ -69,7 +69,7 @@ module.exports = async function afterPack(context) {
       '--storetype', 'PKCS12',
       '--storepass', pass,
       '--alg', 'SHA-256',
-      '--name', process.env.SELAH_SIGN_NAME || 'Selah Browser Project'
+      '--name', process.env.SELAH_SIGN_NAME || 'Anapausis Browser Project'
     ];
     if (process.env.SELAH_TIMESTAMP_URL) args.push('--tsaurl', process.env.SELAH_TIMESTAMP_URL, '--tsmode', 'RFC3161');
     if (process.env.SELAH_PUBLISHER_URL) args.push('--url', process.env.SELAH_PUBLISHER_URL);

@@ -1,9 +1,9 @@
 {
-  "name": "selah-browser",
+  "name": "anapausis",
   "version": "2.1.0",
-  "description": "Selah Browser — a clear, privacy-minded Chromium browser with optional Scripture, focus, and content guardrails.",
+  "description": "Anapausis Browser — a clear, privacy-minded Chromium browser with optional Scripture, focus, and content guardrails.",
   "main": "electron/main.js",
-  "author": "Selah Browser Project",
+  "author": "Anapausis Browser Project",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -22,10 +22,10 @@
     "resedit": "^3.1.1"
   },
   "build": {
-    "appId": "app.selah.browser",
-    "productName": "Selah",
-    "copyright": "Copyright © 2026 Selah Browser Project",
-    "artifactName": "Selah-Setup-${version}.${ext}",
+    "appId": "app.anapausis.browser",
+    "productName": "Anapausis",
+    "copyright": "Copyright © 2026 Anapausis Browser Project",
+    "artifactName": "Anapausis-Setup-${version}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -77,7 +77,7 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.productivity",
-      "artifactName": "Selah-${version}-macOS-${arch}.${ext}",
+      "artifactName": "Anapausis-${version}-macOS-${arch}.${ext}",
       "identity": null
     },
     "linux": {
@@ -86,7 +86,7 @@
       ],
       "icon": "build/icon.png",
       "category": "Network;WebBrowser",
-      "artifactName": "Selah-${version}-Linux-${arch}.${ext}"
+      "artifactName": "Anapausis-${version}-Linux-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -94,7 +94,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Selah",
+      "shortcutName": "Anapausis",
       "language": "1033",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
@@ -103,14 +103,14 @@
       "script": "build/installer.nsi"
     },
     "portable": {
-      "artifactName": "Selah-Portable-${version}.${ext}"
+      "artifactName": "Anapausis-Portable-${version}.${ext}"
     },
     "compression": "normal",
     "asar": true,
     "publish": {
       "provider": "github",
       "owner": "chewankie62-commits",
-      "repo": "selah-browser"
+      "repo": "anapausis"
     }
   },
   "dependencies": {

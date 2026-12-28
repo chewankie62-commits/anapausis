@@ -1,4 +1,4 @@
-# Selah QA Walkthroughs
+# Anapausis QA Walkthroughs
 
 These are simulated task-based checks, not a claim that the app has been clinically, spiritually, or usability-certified by real participants. They model common needs at different ages and experience levels.
 

@@ -1,4 +1,4 @@
-package app.selah.browser;
+package app.anapausis.browser;
 
 import android.app.Activity;
 import android.app.DownloadManager;
@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Selah for Android — a Chromium WebView browser.
+ * Anapausis for Android — a Chromium WebView browser.
  *
  * The Pure Web Guard checks every request against a local domain list and a
  * local search-query vocabulary before it leaves the device; strict SafeSearch
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         }
       }
     } catch (Exception e) {
-      android.util.Log.w("Selah", "Could not load Guard list: " + e.getMessage());
+      android.util.Log.w("Anapausis", "Could not load Guard list: " + e.getMessage());
     }
   }
 
@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         }
       }
     } catch (Exception e) {
-      android.util.Log.w("Selah", "Could not load query signals: " + e.getMessage());
+      android.util.Log.w("Anapausis", "Could not load query signals: " + e.getMessage());
     }
   }
 
@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
           DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
           if (dm != null) dm.enqueue(req);
         } catch (Exception e) {
-          android.util.Log.w("Selah", "download failed: " + e.getMessage());
+          android.util.Log.w("Anapausis", "download failed: " + e.getMessage());
         }
       }
     });

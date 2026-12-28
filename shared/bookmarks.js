@@ -55,7 +55,7 @@
       groups.get(folder).push({ title: b.title || url.hostname, url: url.href });
     }
     const rows = ['<!DOCTYPE NETSCAPE-Bookmark-file-1>', '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
-      '<TITLE>' + escapeHtml(title || 'Selah Bookmarks') + '</TITLE>', '<H1>' + escapeHtml(title || 'Selah Bookmarks') + '</H1>', '<DL><p>'];
+      '<TITLE>' + escapeHtml(title || 'Anapausis Bookmarks') + '</TITLE>', '<H1>' + escapeHtml(title || 'Anapausis Bookmarks') + '</H1>', '<DL><p>'];
     for (const [folder, links] of groups) {
       rows.push('<DT><H3>' + escapeHtml(folder) + '</H3>', '<DL><p>');
       for (const link of links) rows.push('<DT><A HREF="' + escapeHtml(link.url) + '">' + escapeHtml(link.title) + '</A>');

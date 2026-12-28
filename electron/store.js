@@ -107,7 +107,7 @@ class Store {
         }
       }
     } catch (err) {
-      console.error('[Selah] Could not read saved state:', err.message);
+      console.error('[Anapausis] Could not read saved state:', err.message);
       this.data = DEFAULTS();
     }
   }
@@ -119,7 +119,7 @@ class Store {
       fs.writeFileSync(tmp, JSON.stringify(this.data, null, 2), 'utf8');
       fs.renameSync(tmp, this.file);
     } catch (err) {
-      console.error('[Selah] Could not save state:', err.message);
+      console.error('[Anapausis] Could not save state:', err.message);
     }
   }
 

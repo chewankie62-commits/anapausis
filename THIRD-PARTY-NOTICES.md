@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Selah bundles and depends on the work of many others. Their licenses require attribution; this file provides it. No bundled library is fetched from the network at runtime — everything ships inside the app.
+Anapausis bundles and depends on the work of many others. Their licenses require attribution; this file provides it. No bundled library is fetched from the network at runtime — everything ships inside the app.
 
 ## Core
 
@@ -33,8 +33,8 @@ Selah bundles and depends on the work of many others. Their licenses require att
 
 ## Fonts / artwork
 
-All interface icons and the Selah pause-mark are original SVG drawn for this project (MIT, same as LICENSE).
+All interface icons and the Anapausis pause-mark are original SVG drawn for this project (MIT, same as LICENSE).
 
 ## Verify
 
-Every license above was checked against the upstream repository's LICENSE file on 2026-12-23. If you redistribute Selah, this file and `LICENSE` must accompany it.
+Every license above was checked against the upstream repository's LICENSE file on 2026-12-23. If you redistribute Anapausis, this file and `LICENSE` must accompany it.

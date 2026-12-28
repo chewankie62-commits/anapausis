@@ -20,11 +20,11 @@ jobs:
       - name: Headless smoke test — the only automatic request is the update check
         run: |
           sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2
-          ./dist/Selah-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
+          ./dist/Anapausis-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
           export LD_LIBRARY_PATH=""
           # updates ON (fresh profile): expect api.github.com to appear, nothing else
           SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 \
-            ./squashfs-root/selah-browser --headless --no-sandbox --disable-gpu \
+            ./squashfs-root/anapausis --headless --no-sandbox --disable-gpu \
             --ozone-platform=headless --disable-dev-shm-usage \
             --log-net-log=$PWD/netlog-on.json "selah://about" > /dev/null 2>&1 || true
           echo "gvt1 hits: $(grep -c gvt1 netlog-on.json || true)"
@@ -46,7 +46,7 @@ jobs:
       - name: Verify Authenticode signature
         shell: pwsh
         run: |
-          $sig = Get-AuthenticodeSignature .\dist\Selah-Setup-*.exe
+          $sig = Get-AuthenticodeSignature .\dist\Anapausis-Setup-*.exe
           $sig | Format-List Status, StatusMessage, SignerCertificate
           # Self-signed builds: expect SigntoolError/UnknownError with an untrusted cert —
           # the honest claim on the site is "self-signed", not "verified publisher".
@@ -64,7 +64,7 @@ jobs:
       - run: npx electron-builder --mac --publish never
       - name: Verify the zips open on macOS
         run: |
-          for z in dist/Selah-*-macOS-*.zip; do unzip -l "$z" > /dev/null; done
+          for z in dist/Anapausis-*-macOS-*.zip; do unzip -l "$z" > /dev/null; done
       - uses: actions/upload-artifact@v4
         with: { name: macos-zips, path: dist/*macOS*.zip }
 
@@ -81,7 +81,7 @@ jobs:
         run: bash scripts/build-android.sh
       - name: Verify APK signature + assets
         run: |
-          ANDROID_SDK_ROOT="$PWD/android-sdk" android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Selah-*.apk
-          unzip -l dist/Selah-*.apk | grep -E "assets/home.html|assets/guard-blocklist.json|classes.dex"
+          ANDROID_SDK_ROOT="$PWD/android-sdk" android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Anapausis-*.apk
+          unzip -l dist/Anapausis-*.apk | grep -E "assets/home.html|assets/guard-blocklist.json|classes.dex"
       - uses: actions/upload-artifact@v4
         with: { name: android-apk, path: dist/*.apk }

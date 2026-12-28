@@ -1,5 +1,5 @@
 'use strict';
-/* Comprehensive end-to-end verification for Selah:
+/* Comprehensive end-to-end verification for Anapausis:
  * 1. Bad site & bad search query banning (all 7 categories, subdomains, case, strictness, allowlist)
  * 2. Safe web search across all 5 engines, 6 bangs, AND live /api/search HTTP endpoint
  * 3. All 12 extensions (install, toggle, pin, uninstall, CSS payloads, journal, reading plan, sample Chrome MV3 manifest)
@@ -155,7 +155,7 @@ function httpStatus(url) {
     'count=' + liveNews.json.count + ' sources=' + [...sources].join(', ')
   );
   const checksums = await httpGetJson(PREVIEW + '/api/checksums');
-  const setupName = 'Selah-Setup-' + pkg.version + '.exe';
+  const setupName = 'Anapausis-Setup-' + pkg.version + '.exe';
   ok('live /api/checksums serves real SHA-256 hashes for Windows .exe files',
     checksums.status === 200 && checksums.json[setupName] && checksums.json[setupName].sha256.length === 64
   );

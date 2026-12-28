@@ -1,4 +1,4 @@
-/* Selah Soundscapes — pure Web Audio API synthesizer.
+/* Anapausis Soundscapes — pure Web Audio API synthesizer.
  * Three independently mixable layers: Ambient nature noise, Warm harmonic pad,
  * and stereo Binaural beats. Works completely offline in both Electron and preview.
  */
