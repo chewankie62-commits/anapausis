@@ -369,7 +369,7 @@
     if (sig === lastViewportSig) return;
     lastViewportSig = sig;
 
-    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','settings','about','error','loading'];
+    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','memorize','settings','about','error','loading'];
     pages.forEach(p => { $('page-' + p).hidden = true; });
     if (isElectronWeb) return;
 
@@ -387,6 +387,7 @@
     else if (name === 'reader') renderReaderPage(t);
     else if (name === 'blocked') renderBlockedPage(t);
     else if (name === 'pdf' && window.SelahPdf) window.SelahPdf.render();
+    else if (name === 'memorize') renderMemorizePage();
     else if (name === 'settings') renderSettingsPage();
     else if (name === 'about') renderAboutPage();
     else if (name === 'error') renderErrorPage(t);
@@ -669,17 +670,37 @@
 
   /* ── 4. DAILY COUNSEL (selah://today) ──────────────────────────── */
 
-  function renderTodayPage() {
+  function weeklyInsight() {
+  const stats = S.stats || {};
+  const journal = (S.journal || []).filter(j => (j.at || 0) > Date.now() - 7 * 86400000).length;
+  const srs = window.SelahSRS;
+  const srsState = S.srsState || {};
+  const learning = Object.keys(srsState).length;
+  const due = srs.dueToday(srsState).length;
+  return [
+    { n: stats.blockedToday || 0, label: 'pages held back today' },
+    { n: stats.blockedTotal || 0, label: 'held back all time' },
+    { n: stats.versesRead || 0, label: 'verses opened' },
+    { n: journal, label: 'journal entries this week' },
+    { n: learning - due, label: 'verses memorizing' }
+  ];
+}
+
+function renderTodayPage() {
     const v = D.verseOfDay();
     const a = D.adviceOfDay();
     const pick = D.pickForTheme(todayTheme, todayTheme + D.dateKey());
 
+    const wi = weeklyInsight();
     $('page-today').innerHTML =
       '<div class="page-shell">' +
         '<div class="glass-card today-hero-card">' +
           '<div class="kicker">Today\'s Scripture &amp; Life Counsel</div>' +
           '<blockquote class="scripture-quote">“' + esc(v.text) + '”</blockquote>' +
           '<div class="scripture-ref">' + esc(v.ref) + ' · King James Version</div>' +
+          '<div class="stat-grid" style="margin:14px 0 4px">' +
+            wi.map(x => '<div class="stat-box"><b>' + x.n + '</b><span>' + esc(x.label) + '</span></div>').join('') +
+          '</div>' +
           '<div class="advice-box">' +
             '<div><h3>' + esc(a.title) + '</h3><p>' + esc(a.body) + '</p></div>' +
             '<div class="practice-card"><strong>Today\'s Practice</strong><span>' + esc(a.practice) + '</span></div>' +
@@ -855,6 +876,57 @@
       const inp = $('counsel-input');
       if (inp) inp.focus();
     }
+  }
+
+  /* ── Verse memorization (SRS) ─────────────────────────────────── */
+  let memorizePick = null;
+
+  function renderMemorizePage() {
+    const SRS = window.SelahSRS;
+    const state = S.srsState || {};
+    const dueRefs = SRS.dueToday(state);
+    const verses = D.VERSES;
+    const inPlan = Object.keys(state).length;
+    let body = '';
+    if (!inPlan) {
+      body =
+        '<p class="w-lead">Hide God\u2019s Word in your heart, a little at a time. Pick a verse below and Anapausis brings it back on a spaced schedule: after 1, 3, 7, 16, 35, then 70 days.</p>' +
+        '<div class="btn-row" style="flex-wrap:wrap;gap:8px">' +
+          verses.slice(0, 14).map((v, i) =>
+            '<button class="chip' + (i === 0 ? ' active' : '') + '" data-srs-pick="' + esc(v.ref) + '">' + esc(v.ref) + '</button>').join('') +
+        '</div>' +
+        '<button class="pill-btn" style="margin-top:14px" data-srs-add>Start memorizing the selected verse</button>';
+    } else {
+      const dueList = dueRefs.slice(0, 6);
+      body =
+        '<p class="w-lead">' + (dueList.length
+          ? dueList.length + ' verse' + (dueList.length > 1 ? 's' : '') + ' due for review today.'
+          : 'Nothing due today \u2014 come back tomorrow.') + '</p>' +
+        dueList.map(ref => {
+          const v = verses.find(x => x.ref === ref) || { text: '(verse)', ref };
+          const m = SRS.masteryOf(state, ref);
+          return '<div class="note" style="margin:10px 0">' +
+            '<blockquote class="verse" style="font-size:18px;margin:0 0 6px">\u201C' + esc(v.text) + '\u201D</blockquote>' +
+            '<div class="ref" style="margin-bottom:10px">' + esc(ref) + ' \u00b7 mastery ' + m + '%</div>' +
+            '<div class="btn-row"><button class="pill-btn sm" data-srs-review="' + esc(ref) + '" data-ok="1">Remembered</button>' +
+            '<button class="pill-btn ghost sm" data-srs-review="' + esc(ref) + '" data-ok="0">Missed</button></div>' +
+          '</div>';
+        }).join('') +
+        '<div class="btn-row" style="margin-top:12px;flex-wrap:wrap;gap:8px">' +
+          verses.filter(v => !state[v.ref]).slice(0, 10).map(v =>
+            '<button class="chip" data-srs-pick="' + esc(v.ref) + '">+ ' + esc(v.ref) + '</button>').join('') +
+        '</div>';
+    }
+    const picked = memorizePick;
+    $('page-memorize').innerHTML =
+      '<div class="page-shell" style="max-width:760px">' +
+        '<div class="page-header-glass"><div><h1>Memorize</h1>' +
+        '<p>Spaced repetition \u2014 the schedule that makes memory stick. All progress stays on this device.</p></div></div>' +
+        '<div class="glass-card" style="padding:22px 24px">' +
+          (picked ? '<blockquote class="verse" style="font-size:20px">\u201C' + esc(picked.text) + '\u201D</blockquote><div class="ref">' + esc(picked.ref) + ' \u00b7 KJV</div>' : '') +
+          body +
+        '</div>' +
+      '</div>';
   }
 
   /* Cloud AI turn: send the recent thread to the provider via the main
@@ -1060,6 +1132,11 @@
         toggleField('denyPermissions', 'Block site permission prompts', 'When off, Anapausis asks before camera, microphone, location, notifications, or screen sharing.', s.denyPermissions !== false) +
         toggleField('restoreSession', 'Restore open tabs on startup', 'Pick up right where you left off across all workspaces.', s.restoreSession !== false) +
         toggleField('checkUpdates', 'Look for updates', 'At most once a day, Anapausis asks the GitHub releases page whether a newer build exists. No account, no identifiers, no other automatic network request. Turn off for a fully offline browser.', s.checkUpdates !== false) +
+        toggleField('quietHoursEnabled', 'Quiet hours', 'Between the chosen hours the interface dims, the news feed stays put, and break reminders pause — a Sabbath-kind-of-quiet, every night if you want it.', s.quietHoursEnabled === true) +
+        '<div class="btn-row" style="margin:4px 0 8px">' +
+          '<label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">From <input class="text-input" style="width:64px" type="number" min="0" max="23" data-setting="quietStart" value="' + (s.quietStart ?? 22) + '"></label>' +
+          '<label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">to <input class="text-input" style="width:64px" type="number" min="0" max="23" data-setting="quietEnd" value="' + (s.quietEnd ?? 7) + '"></label>' +
+        '</div>' +
         toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Anapausis wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
       '</div>';
     } else if (settingsCat === 'ai') {
@@ -1699,15 +1776,48 @@
   function tabSearchListHtml(q) {
     const list = (S.tabs || []).filter(t =>
       !q || (t.title || '').toLowerCase().includes(q) || (t.url || '').toLowerCase().includes(q)
-    );
-    if (!list.length) return '<div class="empty">' + ico('i-search') + 'No open tab matches.</div>';
-    return list.map(t =>
-      '<div class="row">' +
-        '<span class="row-icon">' + esc(monogramLetter(t)) + '</span>' +
-        '<button class="row-click" data-tab-switch="' + esc(t.id) + '"><span class="row-main"><span class="row-title">' + esc(t.title || 'Start Page') + (t.private ? ' · Private' : '') + '</span><span class="row-sub">' + esc(t.url) + '</span></span></button>' +
-      '</div>'
-    ).join('');
+    ).slice(0, 8);
+    const cmds = PALETTE_COMMANDS.filter(c =>
+      !q || c.label.toLowerCase().includes(q)
+    ).slice(0, q ? 4 : 5);
+    let out = '';
+    if (cmds.length) {
+      out += '<div class="kicker" style="margin:6px 0 4px">Commands</div>' +
+        cmds.map(c =>
+          '<div class="row" data-cmd-run="' + esc(c.label) + '" role="button">' +
+            '<span class="row-icon">' + ico(c.icon) + '</span>' +
+            '<button class="row-click"><span class="row-main"><span class="row-title">' + esc(c.label) + '</span></span></button>' +
+          '</div>'
+        ).join('');
+    }
+    if (list.length) {
+      out += '<div class="kicker" style="margin:6px 0 4px">Tabs</div>' + list.map(t =>
+        '<div class="row">' +
+          '<span class="row-icon">' + esc(monogramLetter(t)) + '</span>' +
+          '<button class="row-click" data-tab-switch="' + esc(t.id) + '"><span class="row-main"><span class="row-title">' + esc(t.title || 'Start Page') + (t.private ? ' · Private' : '') + '</span><span class="row-sub">' + esc(t.url) + '</span></span></button>' +
+        '</div>'
+      ).join('');
+    }
+    return out || '<div class="empty">' + ico('i-search') + 'No tab or command matches.</div>';
   }
+
+  /* ── Command palette (Ctrl+K): tabs + commands in one place ────── */
+  const PALETTE_COMMANDS = [
+    { label: 'New tab', icon: 'i-plus', run: () => call('tab:new', { url: 'selah://newtab' }) },
+    { label: 'New private tab', icon: 'i-lock', run: () => call('tab:new', { url: 'selah://newtab', private: true }) },
+    { label: 'Close current tab', icon: 'i-close', run: () => call('tab:close', { id: (activeTab() || {}).id }) },
+    { label: 'Open Start Page', icon: 'i-grid', run: () => openInternal('selah://newtab') },
+    { label: 'Open Counsel', icon: 'i-leaf', run: () => openInternal('selah://counsel') },
+    { label: 'Open Daily Scripture', icon: 'i-verse', run: () => openInternal('selah://today') },
+    { label: 'Open News feed', icon: 'i-news', run: () => openInternal('selah://news') },
+    { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('selah://pdf') },
+    { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('selah://memorize') },
+    { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('selah://settings') },
+    { label: 'Take a break', icon: 'i-break', run: () => toggleRailPopover('break') },
+    { label: 'Toggle Pure Web Guard', icon: 'i-shield', run: () => call('settings:set', { patch: { guardEnabled: !((S.settings || {}).guardEnabled !== false) } }) },
+    { label: 'Check for updates', icon: 'i-reload', run: () => { call('update:check', {}); showToast('Checking GitHub releases…'); } },
+    { label: 'Save page as PDF', icon: 'i-print', run: () => call('nav:action', { action: 'save-pdf' }) }
+  ];
 
   function monogramLetter(t) {
     if (t.type === 'internal') return { newtab:'S', news:'N', counsel:'C', reader:'R', blocked:'!', settings:'G', about:'i', error:'?' }[t.internalName] || 'S';
@@ -2193,6 +2303,12 @@
 
       const themeChip = cl('[data-theme-chip]');
       if (themeChip) { todayTheme = themeChip.dataset.themeChip; call('verse:read'); renderViewport(); return; }
+      const srsPick = cl('[data-srs-pick]');
+      if (srsPick) { memorizePick = D.VERSES.find(v => v.ref === srsPick.dataset.srsPick) || memorizePick; renderViewport(); return; }
+      if (cl('[data-srs-add]')) { if (memorizePick) call('srs:review', { verseRef: memorizePick.ref, remembered: true }); renderViewport(); return; }
+      const srsRev = cl('[data-srs-review]');
+      if (srsRev) { call('srs:review', { verseRef: srsRev.dataset.srsReview, remembered: srsRev.dataset.ok === '1' }); renderViewport(); return; }
+
       const setCat = cl('[data-settings-cat]');
       if (setCat) { settingsCat = setCat.dataset.settingsCat; renderViewport(); return; }
 
@@ -2313,6 +2429,14 @@
         else if (a === 'tab-close-others') { call('tab:closeOthers', { id: actEl.dataset.tid }); $('tab-ctx').hidden = true; }
         else if (a === 'tab-restore') { call('tab:restore'); $('tab-ctx').hidden = true; }
         if (actEl.dataset.url) call('nav:go', { input: actEl.dataset.url });
+        return;
+      }
+
+      const cmdRun = cl('[data-cmd-run]');
+      if (cmdRun) {
+        const cmd = PALETTE_COMMANDS.find(c => c.label === cmdRun.dataset.cmdRun);
+        closeModal();
+        if (cmd) cmd.run();
         return;
       }
 

@@ -27,6 +27,9 @@ const DEFAULTS = () => ({
     aiApiKey: '',
     aiModel: 'gpt-4o-mini',
     crisisCountry: '',
+    quietHoursEnabled: false,
+    quietStart: 22,
+    quietEnd: 7,
     clearDataOnExit: false,
     showClock: false,
     breakIntervalMinutes: 60,
@@ -346,14 +349,43 @@ class Store {
 
   clearHistory() { this.data.history = []; this.save(); }
 
+  /* Prayer journal entries are encrypted at rest with the OS keychain
+   * (safeStorage) when available; a null prefix marks plaintext fallback. */
+  setSafeStorage(safe) { this._safe = safe; }
+
+  encryptText(text) {
+    try {
+      if (this._safe && this._safe.isEncryptionAvailable()) {
+        return 'enc1:' + this._safe.encryptString(text).toString('base64');
+      }
+    } catch (e) { /* fall through to plaintext */ }
+    return 'plain:' + Buffer.from(text, 'utf8').toString('base64');
+  }
+
+  decryptText(stored) {
+    try {
+      const s = String(stored || '');
+      if (s.startsWith('enc1:')) {
+        return this._safe ? this._safe.decryptString(Buffer.from(s.slice(5), 'base64')).toString('utf8') : s;
+      }
+      if (s.startsWith('plain:')) return Buffer.from(s.slice(6), 'base64').toString('utf8');
+      return s;
+    } catch (e) { return '(entry could not be decrypted on this device)'; }
+  }
+
   addJournal(text) {
     const clean = String(text || '').trim();
-    if (!clean) return this.data.journal;
+    if (!clean) return this.getJournal();
     this.data.journal = this.data.journal || [];
-    this.data.journal.unshift({ id: 'j' + Date.now().toString(36), text: clean, at: Date.now() });
+    this.data.journal.unshift({ id: 'j' + Date.now().toString(36), text: this.encryptText(clean), at: Date.now(), enc: true });
     if (this.data.journal.length > 200) this.data.journal.length = 200;
     this.save();
-    return this.data.journal;
+    return this.getJournal();
+  }
+
+  getJournal() {
+    this.data.journal = this.data.journal || [];
+    return this.data.journal.map(j => ({ ...j, text: this.decryptText(j.text) }));
   }
 
   removeJournal(id) {

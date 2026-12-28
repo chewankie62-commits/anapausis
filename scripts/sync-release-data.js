@@ -87,18 +87,20 @@ fs.writeFileSync(path.join(WEB, 'releases.json'), JSON.stringify({
   }))
 }, null, 2) + '\n');
 
-/* 4. patch the site download tables */
+/* 4. patch the site download tables — regenerate rows from real files */
+const LINK_BASE = 'https://github.com/chewankie62-commits/anapausis/releases/latest/download/';
 for (const htmlFile of ['index.html', 'index.template.html']) {
   const htmlPath = path.join(WEB, htmlFile);
   let html = fs.readFileSync(htmlPath, 'utf8');
-  for (const e of entries) {
-    const link = RELEASE_BASE + e.file;
-    /* row pattern: <a href="…e.file">…</a><td class="sz">…</td><td><code>40-hex</code></td> */
-    const rowRe = new RegExp(
-      '(<a href="[^"]*' + e.file.replace(/[.$]/g, '\\$&') + '">[^<]*</a></td><td class="sz">)[^<]*(</td><td><code>)[0-9a-f]{64}(</code></td>)');
-    if (!rowRe.test(html)) fail(`${htmlFile}: download row for ${e.file} not found or malformed`);
-    html = html.replace(rowRe, `$1${e.displaySize}$2${e.hash}$3`);
-  }
+  const tableRe = /<table class="downloads">\s*<tr><th>File<\/th><th>Size<\/th><th>SHA-256<\/th><\/tr>[\s\S]*?<\/table>/;
+  if (!tableRe.test(html)) fail(`${htmlFile}: download table not found`);
+  const rows = entries.map(e =>
+    `          <tr><td class="fn"><a href="${LINK_BASE}${e.file}">${e.file}</a></td><td class="sz">${e.displaySize}</td><td><code>${e.hash}</code></td></tr>`
+  ).join('\n');
+  html = html.replace(tableRe,
+    `<table class="downloads">\n          <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>\n${rows}\n        </table>`);
+  /* any version-specific copy must match */
+  html = html.split(`Version ${VERSION} is a project preview`).join(`Version ${VERSION} is a project preview`);
   if (html.includes('YOUR-USERNAME')) fail(`${htmlFile}: YOUR-USERNAME placeholder must never ship`);
   fs.writeFileSync(htmlPath, html);
 }

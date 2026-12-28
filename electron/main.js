@@ -6,7 +6,7 @@ const https = require('https');
 const crypto = require('crypto');
 const electron = require('electron');
 const {
-  app, net, BrowserWindow, ipcMain, session, shell, Menu, dialog, clipboard
+  app, net, BrowserWindow, ipcMain, session, shell, Menu, dialog, clipboard, safeStorage
 } = electron;
 
 const Store = require('./store');
@@ -184,8 +184,10 @@ function statePayload(full) {
     payload.extensions = store.get('extensions');
     payload.bookmarks = store.get('bookmarks');
     payload.history = store.get('history').slice(0, 300);
-    payload.journal = store.get('journal') || [];
+    payload.journal = store.getJournal ? store.getJournal() : (store.get('journal') || []);
     payload.readingPlan = store.get('readingPlan') || {};
+    payload.srsState = store.get('srsState') || {};
+    payload.quietNow = quietNow();
     const isPrivate = Boolean(activeTab() && activeTab().private);
     payload.downloads = downloads.filter(d => Boolean(d.private) === isPrivate);
     payload.engines = Object.keys(guard.ENGINES).map(k => ({ id: k, label: guard.ENGINES[k].label }));
@@ -862,6 +864,19 @@ function buildContextMenu(t, params) {
     items.push({ label: 'Inspect element', click: () => t.wc && t.wc.inspectElement(params.x, params.y) });
   }
   return Menu.buildFromTemplate(items);
+}
+
+function quietNow() {
+  const s = store ? store.settings() : {};
+  if (!s.quietHoursEnabled) return false;
+  const h = new Date().getHours();
+  return s.quietStart <= s.quietEnd ? (h >= s.quietStart && h < s.quietEnd) : (h >= s.quietStart || h < s.quietEnd);
+}
+
+let srsLib = null;
+function srsReview(state, verseRef, remembered) {
+  if (!srsLib) srsLib = require('../shared/srs.js');
+  return srsLib.review(state || {}, verseRef, remembered);
 }
 
 function defaultStartUrl() {
@@ -1973,6 +1988,13 @@ function registerIpc() {
       case 'journal:add': store.addJournal(payload.text); return statePayload(true);
       case 'journal:remove': store.removeJournal(payload.id); return statePayload(true);
       case 'readingPlan:toggle': store.toggleReadingPlan(payload.dateKey, payload.slot); return statePayload(true);
+      case 'srs:review': {
+        const st = store.get('srsState') || {};
+        store.set('srsState', srsReview(st, payload.verseRef, payload.remembered));
+        return statePayload(true);
+      }
+      case 'srs:due': return (store.get('srsState') || {});
+      case 'quiet:set': store.updateSettings({ quietHoursEnabled: Boolean(payload.enabled), quietStart: Math.max(0, Math.min(23, Number(payload.start) || 0)), quietEnd: Math.max(0, Math.min(23, Number(payload.end) || 0)) }); return statePayload(true);
       case 'history:list': return store.get('history').slice(0, payload.limit || 300);
       case 'history:clear': store.clearHistory(); return statePayload(true);
       case 'data:clear': store.clearAllData(); return statePayload(true);
@@ -2133,6 +2155,7 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     store = new Store();
+    store.setSafeStorage(safeStorage);
     downloads = store.get('downloads') || [];
     Menu.setApplicationMenu(null);
     await setupSession();

@@ -70,6 +70,7 @@
   let journal = (saved && saved.journal) || [];
   let updateInfo = null;
   let readingPlan = (saved && saved.readingPlan) || {};
+  let srsState = (saved && saved.srsState) || {};
   let stats = Object.assign({ date: D.dateKey(), blockedToday: 0, blockedTotal: 0, versesRead: 0, byCategory: {} }, (saved && saved.stats) || {});
   let downloads = [];
   let trackerBlocked = 148;
@@ -660,6 +661,11 @@
         readingPlan[payload.dateKey] = day;
         persist(); return state(true);
       }
+      case 'srs:review': {
+        srsState = window.SelahSRS.review(srsState, payload.verseRef, payload.remembered);
+        persist(); return state(true);
+      }
+      case 'srs:due': return window.SelahSRS.dueToday(srsState);
       case 'history:list': return history.slice(0, payload.limit || 300);
       case 'history:clear': history = []; persist(); return state(true);
       case 'data:clear': {
