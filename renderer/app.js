@@ -359,7 +359,7 @@
       todayTheme, settingsCat, s.theme, s.wallpaper, s.accent, s.fontSize,
       s.showQuoteOnStart, s.showSpeedDial, s.showNewsOnStart, s.showClock,
       s.guardEnabled, s.guardLevel, s.guardLocked, s.allowBypass, (S.stats || {}).blockedToday,
-      s.faithMode, s.railExpanded, welcomeStep,
+      s.faithMode, s.railExpanded, welcomeStep, JSON.stringify(S.srsState || {}),
       t ? (t.reloadSeq || 0) : 0,
       t ? Boolean(t.private) : false,
       Sound.getState().playing, (S.journal || []).length, JSON.stringify(S.readingPlan || {}),
@@ -1699,7 +1699,8 @@ function renderTodayPage() {
       ['item','News & Faith Feed','','i-news','news'],
       ['item','Daily Scripture & Advice','Ctrl+Shift+E','i-verse','today'],
       ['sep'],
-      ['item','Take a Break (Breath Prayer)','Ctrl+K','i-break','break'],
+      ['item','Command palette / tab search','Ctrl+K','i-search','palette'],
+      ['item','Take a Break (Breath Prayer)','Shift+Ctrl+K','i-break','break'],
       ['item','Soundscapes (Focus Boosts)','','i-waves','boosts'],
       ['sep'],
       ['item','Extensions','','i-puzzle','extensions'],
@@ -2098,6 +2099,7 @@ function renderTodayPage() {
   function handleShortcut(name) {
     switch (name) {
       case 'focus-address': $('address').focus(); $('address').select(); suggestions = buildSuggestions($('address').value); renderSuggestions(); break;
+      case 'palette': openTabSearch(); break;
       case 'take-break': toggleRailPopover('break'); break;
       case 'find': openFind(); break;
       case 'history': openPanel('history'); break;
@@ -2217,7 +2219,8 @@ function renderTodayPage() {
       if (menuIt) {
         const m = menuIt.dataset.menu;
         menuOpen = false; renderMenu();
-        if (m === 'newtab') call('tab:new', { url: 'selah://newtab' });
+        if (m === 'palette') openTabSearch();
+        else if (m === 'newtab') call('tab:new', { url: 'selah://newtab' });
         else if (m === 'tab-search') openTabSearch();
         else if (m === 'private-tab') call('tab:new', { url: 'selah://newtab', private: true });
         else if (m === 'news') call('tab:new', { url: 'selah://news' });
@@ -2304,10 +2307,10 @@ function renderTodayPage() {
       const themeChip = cl('[data-theme-chip]');
       if (themeChip) { todayTheme = themeChip.dataset.themeChip; call('verse:read'); renderViewport(); return; }
       const srsPick = cl('[data-srs-pick]');
-      if (srsPick) { memorizePick = D.VERSES.find(v => v.ref === srsPick.dataset.srsPick) || memorizePick; renderViewport(); return; }
-      if (cl('[data-srs-add]')) { if (memorizePick) call('srs:review', { verseRef: memorizePick.ref, remembered: true }); renderViewport(); return; }
+      if (srsPick) { memorizePick = D.VERSES.find(v => v.ref === srsPick.dataset.srsPick) || memorizePick; lastViewportSig = ''; renderViewport(); return; }
+      if (cl('[data-srs-add]')) { if (memorizePick) call('srs:review', { verseRef: memorizePick.ref, remembered: true }); memorizePick = null; lastViewportSig = ''; renderViewport(); return; }
       const srsRev = cl('[data-srs-review]');
-      if (srsRev) { call('srs:review', { verseRef: srsRev.dataset.srsReview, remembered: srsRev.dataset.ok === '1' }); renderViewport(); return; }
+      if (srsRev) { call('srs:review', { verseRef: srsRev.dataset.srsReview, remembered: srsRev.dataset.ok === '1' }); lastViewportSig = ''; renderViewport(); return; }
 
       const setCat = cl('[data-settings-cat]');
       if (setCat) { settingsCat = setCat.dataset.settingsCat; renderViewport(); return; }
@@ -2699,7 +2702,8 @@ function renderTodayPage() {
       }
       if (!api.isElectron && (e.ctrlKey || e.metaKey)) {
         const k = e.key.toLowerCase();
-        if (k === 'k') { e.preventDefault(); toggleRailPopover('break'); }
+        if (k === 'k' && e.shiftKey) { e.preventDefault(); toggleRailPopover('break'); }
+        else if (k === 'k') { e.preventDefault(); openTabSearch(); }
         else if (k === 'l') { e.preventDefault(); handleShortcut('focus-address'); }
         else if (k === 'n' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'selah://newtab', private: true }); }
         else if (k === 'n') { e.preventDefault(); call('tab:new', { url: 'selah://newtab' }); }

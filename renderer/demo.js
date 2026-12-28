@@ -89,7 +89,7 @@
       /* Don't blow localStorage quota with huge custom base64 images */
       if (sCopy.customWallpaper && sCopy.customWallpaper.length > 500000) sCopy.customWallpaper = '';
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        settings: sCopy, workspaces, speedDial, extensions, bookmarks, history: history.slice(0, 80), journal, readingPlan, stats
+        settings: sCopy, workspaces, speedDial, extensions, bookmarks, history: history.slice(0, 80), journal, readingPlan, srsState, stats
       }));
     } catch (e) {}
   }
@@ -147,6 +147,7 @@
       s.history = history.slice(0, 300);
       s.journal = journal;
       s.readingPlan = readingPlan;
+      s.srsState = srsState;
       s.downloads = downloads;
       s.engines = engines;
       s.bangs = bangs;

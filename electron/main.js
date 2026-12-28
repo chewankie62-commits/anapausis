@@ -1406,7 +1406,7 @@ function shortcutName(input) {
     w: 'close-tab',
     r: shift ? 'hard-reload' : 'reload',
     l: 'focus-address',
-    k: 'take-break',
+    k: shift ? 'take-break' : 'palette',
     d: 'bookmark',
     f: 'find',
     p: shift ? 'take-break' : 'print',
