@@ -8,8 +8,9 @@
  * When what you write suggests danger to yourself or from others, Counsel
  * stops being an advisor entirely: no verse, no habit advice — only urgent
  * help, with helplines configured per country. Every helpline number was
- * verified against an official source on 2026-12-21 (see HELPLINES below
- * for the source URL of every single number).
+ * verified against an official source (2026-12-21 for the first four
+ * countries; 2026-12-29 for the additions — see HELPLINES below for the
+ * source URL of every single number).
  */
 (function (root, factory) {
   var api = factory();
@@ -248,7 +249,54 @@
     ],
     FR: [
       { name: '3114 — Numéro national de prévention du suicide', phone: 'appelez le 3114', hours: '24h/24, 7j/7, gratuit', source: 'https://3114.fr/' },
-      { name: 'Urgence (UE)', phone: '112', hours: 'danger immédiat', source: 'https://europa.eu/youreurope/citizens/travel/travel-safety/emergency-number-112/index.htm' }
+      { name: 'Urgence (UE)', phone: 'appelez le 112', hours: 'danger immédiat', source: 'https://europa.eu/youreurope/citizens/travel/travel-safety/emergency-number-112/index.htm' }
+    ],
+    CA: [
+      { name: '9-8-8 Suicide Crisis Helpline (English & French)', phone: 'call or text 988', hours: '24/7, free, confidential', source: 'https://988.ca/' },
+      { name: 'Talk Suicide Canada', phone: 'call 1-833-456-4566, or text 45645 (4 p.m.–midnight ET)', hours: '24/7 (texting hours differ)', source: 'https://talksuicide.ca/' },
+      { name: 'Kids Help Phone (young people)', phone: 'call 1-800-668-6868, or text CONNECT to 686868', hours: '24/7', source: 'https://kidshelpphone.ca/' },
+      { name: 'Emergency', phone: '911', hours: 'immediate danger', source: 'https://988.ca/' }
+    ],
+    AU: [
+      { name: 'Lifeline Australia', phone: 'call 13 11 14 (or text 0477 13 11 14)', hours: '24/7, free, confidential', source: 'https://www.lifeline.org.au/' },
+      { name: 'Beyond Blue', phone: 'call 1300 22 4636', hours: '24/7', source: 'https://www.beyondblue.org.au/' },
+      { name: '13YARN (Aboriginal & Torres Strait Islander peoples)', phone: 'call 13 92 76', hours: '24/7', source: 'https://www.13yarn.org.au/' },
+      { name: 'Emergency', phone: '000', hours: 'immediate danger', source: 'https://www.lifeline.org.au/' }
+    ],
+    IE: [
+      { name: 'Samaritans Ireland', phone: 'call 116 123', hours: '24/7, free, confidential', source: 'https://www.samaritans.org/ireland/' },
+      { name: 'Pieta', phone: 'call 1800 247 247, or text HELP to 51444', hours: '24/7', source: 'https://www.pieta.ie/' },
+      { name: 'Emergency', phone: 'call 112 or 999', hours: 'immediate danger', source: 'https://www.samaritans.org/ireland/' }
+    ],
+    NZ: [
+      { name: 'Need to Talk? (1737)', phone: 'call or text 1737', hours: '24/7, free, confidential', source: 'https://1737.org.nz/' },
+      { name: 'Lifeline Aotearoa', phone: 'call 0800 543 354, or text HELP (4357)', hours: '24/7', source: 'https://www.lifeline.org.nz/' },
+      { name: 'Emergency', phone: '111', hours: 'immediate danger', source: 'https://1737.org.nz/' }
+    ],
+    DE: [
+      { name: 'TelefonSeelsorge', phone: 'call 0800 111 0 111 or 0800 111 0 222, or 116 123', hours: '24/7, kostenlos, vertraulich', source: 'https://www.telefonseelsorge.de/' },
+      { name: 'Notruf', phone: 'call 112', hours: 'akute Gefahr', source: 'https://www.telefonseelsorge.de/' }
+    ],
+    ES: [
+      { name: '024 — Línea de atención a la conducta suicida', phone: 'call 024', hours: '24/7, gratuito, confidencial', source: 'https://024.es/' },
+      { name: 'Emergencias (UE)', phone: 'call 112', hours: 'peligro inmediato', source: 'https://024.es/' }
+    ],
+    IT: [
+      { name: 'Telefono Amico Italia', phone: 'call 02 2327 2327', hours: '24/7, gratuito', source: 'https://www.telefonoamico.it/' },
+      { name: 'Emergenze (UE)', phone: 'call 112', hours: 'pericolo immediato', source: 'https://www.telefonoamico.it/' }
+    ],
+    NL: [
+      { name: '113 Zelfmoordpreventie', phone: 'call 113 or 0800-0113', hours: '24/7, gratis, vertrouwelijk', source: 'https://www.113.nl/' },
+      { name: 'Noodnummer (EU)', phone: 'call 112', hours: 'direct gevaar', source: 'https://www.113.nl/' }
+    ],
+    BR: [
+      { name: 'CVV — Centro de Valorização da Vida', phone: 'ligue 188', hours: '24h, gratuito, sigiloso', source: 'https://cvv.org.br/' },
+      { name: 'Emergência', phone: 'call 192 (SAMU)', hours: 'perigo imediato', source: 'https://cvv.org.br/' }
+    ],
+    IN: [
+      { name: 'Vandrevala Foundation Helpline', phone: 'call or text 1860-2662-345 or 9999 666 555', hours: '24/7, free, confidential', source: 'https://www.vandrevalafoundation.com/' },
+      { name: 'iCALL (TISS)', phone: 'call 9152987821', hours: 'Mon–Sat, 10 a.m.–8 p.m. IST', source: 'https://icallhelpline.org/' },
+      { name: 'Emergency (national number)', phone: '112', hours: 'immediate danger', source: 'https://www.vandrevalafoundation.com/' }
     ],
     CM: [
       { name: 'MINPROFF green line — child abuse & violence against women (confirmed active Jun 2026, 8,000 calls since 2024)', phone: 'call 116', hours: 'reporting + referral', source: 'https://www.cameroon-tribune.cm/article.html/77374/fr.html/prise-en-charge-victimes-de-la-denonciation-la-reinsertion' },
@@ -268,7 +316,18 @@
     GB: 'GB', UK: 'GB', 'UNITED KINGDOM': 'GB', BRITAIN: 'GB', ENGLAND: 'GB',
     FR: 'FR', FRANCE: 'FR',
     CM: 'CM', CAMEROON: 'CM', CAMEROUN: 'CM', '237': 'CM',
-    '1': 'US', '44': 'GB', '33': 'FR'
+    CA: 'CA', CAN: 'CA', CANADA: 'CA',
+    AU: 'AU', AUS: 'AU', AUSTRALIA: 'AU',
+    IE: 'IE', IRL: 'IE', IRELAND: 'IE',
+    NZ: 'NZ', 'NEW ZEALAND': 'NZ',
+    DE: 'DE', GER: 'DE', GERMANY: 'DE', DEUTSCHLAND: 'DE',
+    ES: 'ES', SPAIN: 'ES', ESPANA: 'ES', 'ESPA\u00d1A': 'ES',
+    IT: 'IT', ITALY: 'IT', ITALIA: 'IT',
+    NL: 'NL', NETHERLANDS: 'NL', HOLLAND: 'NL',
+    BR: 'BR', BRAZIL: 'BR', BRASIL: 'BR',
+    IN: 'IN', INDIA: 'IN',
+    '1': 'US', '44': 'GB', '33': 'FR', '61': 'AU', '353': 'IE', '64': 'NZ',
+    '49': 'DE', '34': 'ES', '39': 'IT', '31': 'NL', '55': 'BR', '91': 'IN'
   };
 
   function helplinesFor(country) {

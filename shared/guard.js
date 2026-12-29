@@ -242,7 +242,9 @@
   }
 
   /* ── The bundled community filter list ───────────────────────────────
-   * 168k+ domains (porn, gambling, malware) from StevenBlack/hosts (MIT),
+   * ~770k domains (porn, gambling, malware, phishing) from StevenBlack/hosts
+   * (MIT), Phishing.Database (MIT), the CERT Polska warning list, and NetAPI
+   * compromised domains (CC BY 4.0),
    * fetched at BUILD TIME by scripts/fetch-blocklists.sh and bundled locally —
    * never fetched at runtime. This is the base fence for every Guard level.
    * It does not make the Guard omniscient: new domains still take time to
@@ -339,7 +341,7 @@
      * the user's "no holes" rule. New/unknown porn, gambling and malware
      * domains land here before the upstream list even knows them. */
     if (hostInBigList(host)) {
-      return { category: 'filtered', label: 'Filtered list', blurb: 'Matched the bundled community filter (porn, gambling, malware — StevenBlack/hosts)', host: host, matchedIn: 'domain' };
+      return { category: 'filtered', label: 'Filtered list', blurb: 'Matched the bundled community filter (porn, gambling, malware, phishing — StevenBlack/hosts, Phishing.Database, CERT Polska, NetAPI)', host: host, matchedIn: 'domain' };
     }
 
     if (!options || options.checkPath !== false) {
@@ -529,7 +531,7 @@
     },
     filtered: {
       title: 'This one is on the bundled filter list',
-      body: 'The address matched the community filter that ships inside the app (porn, gambling, or malware domains \u2014 the list is refreshed with every update). If this is wrong, you can allow the site once or add it to your own allow list.',
+      body: 'The address matched the community filter that ships inside the app (porn, gambling, malware, or phishing domains \u2014 sources include StevenBlack/hosts, Phishing.Database, and the CERT Polska warning list; the list is refreshed with every update). If this is wrong, you can allow the site once or add it to your own allow list.',
       practice: 'If this block is wrong, use Allow once; if it keeps catching things it should not, tell the project via the repository issues.'
     },
     custom: {

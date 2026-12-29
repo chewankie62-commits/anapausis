@@ -474,11 +474,16 @@ ok('PDF libs bundled locally (no CDN), licences documented', fs.existsSync('rend
   }
 })();
 
-/* ---------- Bundled community filter list (168k domains) ---------- */
+/* ---------- Bundled community filter list (~770k domains) ---------- */
 section('Bundled community list');
 const bigRaw = fs.readFileSync('shared/data/blocked-domains.txt', 'utf8');
 const bigSet = new Set(bigRaw.split('\n').filter(Boolean));
-ok('list is large enough to matter', bigSet.size >= 150000, String(bigSet.size));
+ok('list is large enough to matter', bigSet.size >= 700000, String(bigSet.size));
+ok('security fence: phishing/malware domains are bundled too', (() => {
+  /* spot-check stable hosts from the security feeds (Phishing.Database/CERT.PL) */
+  const probe = bigRaw.split('\n').filter(l => /000webhostapp\.com$|\.sbs$/.test(l));
+  return probe.length >= 1000;
+})());
 ok('xerotica and variants are blocked', ['xerotica.com', 'www.xerotica.com', 'xxxerotica.cc', 'cdn1.xxxerotica.cc'].every(d => bigSet.has(d) || (() => { const labels = d.split('.'); for (let i = 0; i < labels.length - 1; i++) if (bigSet.has(labels.slice(i).join('.'))) return true; return false; })()));
 ok('subdomains of list entries are blocked (parent walk)', guard.classify('https://vault.' + (bigRaw.split('\n').find(l => /porn|xxx|bet/.test(l))) + '/', base) !== null);
 ok('allowlist still beats the big list', guard.classify('https://xerotica.com/', Object.assign({}, base, { customAllow: ['xerotica.com'] })) === null);

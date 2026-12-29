@@ -31,10 +31,21 @@ Anapausis bundles and depends on the work of many others. Their licenses require
 |---|---|---|
 | King James Version (KJV) | Public domain in the US; UK Crown rights administered by Cambridge University Press | 182 verses bundled — within Cambridge's published 500-verse non-commercial allowance with "KJV" attribution (cambridge.org, Rights and Permissions) |
 
+## Bundled filter data (Guard)
+
+Fetched at build time by `scripts/fetch-blocklists.sh`, bundled locally, never fetched at runtime.
+
+| List | License | Source | Contents |
+|---|---|---|---|
+| StevenBlack/hosts — gambling-porn variant | MIT | github.com/StevenBlack/hosts | Porn, gambling and malware domains (~169k) |
+| Phishing.Database — ALL-phishing-domains.lst | MIT | phish.co.za/latest/ALL-phishing-domains.lst · github.com/Phishing-Database/Phishing.Database | Active phishing hosts (~499k) |
+| CERT Polska (NASK) Dangerous Websites Warning List | Any use, including commercial, per cert.pl/en/warning-list | hole.cert.pl/domains/v2/domains.txt | Confirmed dangerous domains, maintained 24/7 (~130k) |
+| NetAPI compromised domains | CC BY 4.0 | netapi.com/api2/netapi-compromised-domains-short-hosts.txt | Confirmed phishing infrastructure (~130k) |
+
 ## Fonts / artwork
 
 All interface icons and the Anapausis pause-mark are original SVG drawn for this project (MIT, same as LICENSE).
 
 ## Verify
 
-Every license above was checked against the upstream repository's LICENSE file on 2026-12-23. If you redistribute Anapausis, this file and `LICENSE` must accompany it.
+Every license above was checked against the upstream repository's LICENSE file (2026-12-23) and the filter-data sources' published terms (2026-12-29). If you redistribute Anapausis, this file and `LICENSE` must accompany it.

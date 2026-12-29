@@ -843,7 +843,7 @@ function renderTodayPage() {
     const privacyBadge = mode === 'cloud'
       ? '<span class="counsel-privacy">' + ico('i-external') + ' Goes to your provider only · not stored</span>'
       : '<span class="counsel-privacy">' + ico('i-lock') + ' Never leaves this device</span>';
-    const crisisCountries = [['', 'Helplines: auto (device language)'], ['US', 'United States — 988'], ['GB', 'United Kingdom — Samaritans'], ['FR', 'France — 3114'], ['CM', 'Cameroon — 1511'], ['XX', 'Other country — generic guidance']];
+    const crisisCountries = [['', 'Helplines: auto (device language)'], ['US', 'United States — 988'], ['GB', 'United Kingdom — Samaritans'], ['FR', 'France — 3114'], ['CA', 'Canada — 9-8-8'], ['AU', 'Australia — Lifeline'], ['IE', 'Ireland — Samaritans / Pieta'], ['NZ', 'New Zealand — 1737'], ['DE', 'Germany — TelefonSeelsorge'], ['ES', 'Spain — 024'], ['IT', 'Italy — Telefono Amico'], ['NL', 'Netherlands — 113'], ['BR', 'Brazil — CVV 188'], ['IN', 'India — Vandrevala / iCALL'], ['CM', 'Cameroon — 116 (green line)'], ['XX', 'Other country — generic guidance']];
     const countrySelect = '<select class="engine-select" id="crisis-country" title="Which country\u2019s crisis lines to show" aria-label="Crisis helpline country">' +
       crisisCountries.map(c => '<option value="' + c[0] + '"' + ((s.crisisCountry || '') === c[0] ? ' selected' : '') + '>' + c[1] + '</option>').join('') +
       '</select>';

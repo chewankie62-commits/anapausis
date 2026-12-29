@@ -57,14 +57,19 @@ public class MainActivity extends Activity {
   private EditText urlBox;
   private TextView guardBadge;
 
-  private final Set<String> blockedDomains = new HashSet<String>();
+  private final Set<String> blockedDomains =
+      java.util.Collections.synchronizedSet(new HashSet<String>());
   private final List<String[]> querySignals = new ArrayList<String[]>(); /* {category, keyword} */
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    loadBlockList();
+    /* The bundled filter is huge (hundreds of thousands of domains); parsing it on
+     * the main thread would risk an ANR, so it loads in the background. The Guard
+     * simply stays permissive until the set is populated (a moment at cold start;
+     * the query-signal checks below are loaded synchronously). */
     loadQuerySignals();
+    new Thread(new Runnable() { public void run() { loadBlockList(); } }, "guard-list").start();
     buildUi();
     enforceYouTubeRestricted();
 
@@ -100,7 +105,8 @@ public class MainActivity extends Activity {
       android.util.Log.w("Anapausis", "Could not load Guard list: " + e.getMessage());
     }
 
-    /* The big bundled community filter (168k+ domains: porn, gambling, malware). */
+    /* The big bundled filter (hundreds of thousands of domains: porn, gambling,
+     * malware, phishing — see scripts/fetch-blocklists.sh for the sources). */
     try {
       InputStream in = getAssets().open("guard-domains.txt");
       java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"));
@@ -111,6 +117,7 @@ public class MainActivity extends Activity {
       }
       r.close();
       in.close();
+      android.util.Log.i("Anapausis", "Guard community filter loaded: " + blockedDomains.size() + " domains");
     } catch (Exception e) {
       android.util.Log.w("Anapausis", "Could not load community list: " + e.getMessage());
     }
