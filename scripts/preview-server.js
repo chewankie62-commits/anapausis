@@ -41,7 +41,8 @@ const MIME = {
 };
 
 function isPublicFile(rel) {
-  if (['index.html', 'site.css', 'README.md', 'PRIVACY.md', 'SECURITY.md', 'SOURCES.md', 'QA-PERSONAS.md', 'PUBLISH-FREE.md', 'releases.json', 'site-images.js'].includes(rel)) return true;
+  if (['index.html', 'index.template.html', 'site.css', 'README.md', 'PRIVACY.md', 'SECURITY.md', 'SOURCES.md', 'QA-PERSONAS.md', 'PUBLISH-FREE.md', 'releases.json', 'robots.txt', 'sitemap.xml', 'site-images.js', 'favicon.svg', 'favicon-16.png', 'favicon-32.png', 'apple-touch-icon.png', 'og-image.png', 'og-card.html', 'hero.webp', 'counsel.webp', 'counsel.jpg', 'counsel-crop.webp', 'start.webp', 'start.jpg'].includes(rel)) return true;
+  if (/^verify-[\w.-]+\.png$/.test(rel)) return true;
   if (['renderer/index.html', 'renderer/styles.css', 'renderer/app.js', 'renderer/demo.js', 'renderer/soundscapes.js', 'renderer/pdf-editor.js', 'renderer/pdf-editor.css'].includes(rel)) return true;
   if (['shared/content.js', 'shared/guard.js', 'shared/browser-data.js', 'shared/bookmarks.js', 'shared/counsel.js', 'shared/ai.js', 'shared/srs.js'].includes(rel)) return true;
   if (rel === 'renderer/data/blocked-domains.js') return true;
@@ -482,7 +483,15 @@ const server = http.createServer(async (req, res) => {
 
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   if (!isPublicFile(rel)) { res.writeHead(404); res.end('Not found'); return; }
-  const full = path.resolve(ROOT, rel);
+  /* The landing page and its assets live in web-vercel/ (the deployed site).
+   * Serve that copy so QA exercises what the public sees; fall back to the
+   * web-vercel/ tree for site assets that only exist there. */
+  let full = path.resolve(ROOT, rel);
+  if (rel === 'index.html') full = path.resolve(ROOT, 'web-vercel', 'index.html');
+  else if (!fs.existsSync(full)) {
+    const alt = path.resolve(ROOT, 'web-vercel', rel);
+    if (fs.existsSync(alt)) full = alt;
+  }
   if (!full.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
   fs.stat(full, (err, stat) => {
     if (err || !stat.isFile()) { res.writeHead(404); res.end('Not found'); return; }

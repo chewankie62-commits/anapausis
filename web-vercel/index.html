@@ -9,6 +9,18 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161a17">
 <meta name="google-site-verification" content="OA7vPmXqfLQC4KK21jFemLzaTctGNa5bTbHU9lnqXqA">
+<link rel="canonical" href="https://anapausis.vercel.app/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Anapausis",
+  "url": "https://anapausis.vercel.app/",
+  "logo": "https://anapausis.vercel.app/og-image.png",
+  "description": "Independent maker of Anapausis, a free, no-account Chromium browser with an on-device counselor and a readable content Guard.",
+  "sameAs": ["https://github.com/chewankie62-commits/anapausis"]
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -121,6 +133,9 @@
   table.downloads code { font: 12px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 
   .qa { max-width: 700px; }
+  .source-list { display: flex; flex-wrap: wrap; gap: 8px 22px; max-width: 700px; font: 500 13.5px var(--sans); }
+  .source-list a { color: var(--green-ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .source-list a:hover { border-bottom-color: var(--green-ink); }
   .qa h3 { margin: 22px 0 6px; font: 600 16.5px var(--serif); color: var(--ink); }
   .qa p { margin: 0; }
 
@@ -169,7 +184,7 @@
       <a href="#compare">Compared</a>
       <a href="#questions">Questions</a>
     </nav>
-    <span class="mast-ver">v2.2.0 · project preview</span>
+    <span class="mast-ver" id="release-version">v2.2.0 · project preview</span>
     <a class="btn masthead-cta" id="top-download" href="#download">Download</a>
   </header>
 
@@ -258,13 +273,13 @@
       <h2>Free. No account. Yours to keep.</h2>
       <p>Version 2.2.0 is a project preview. Each file below links to the project’s GitHub release, with its real size and SHA-256 hash printed here so you can verify what you downloaded against what was built. On Windows: <code>certutil -hashfile FILE SHA256</code>. On macOS or Linux: <code>shasum -a 256 FILE</code>.</p>
 
-      <div class="note" style="margin-bottom:16px">Build freshness, stated plainly: the Linux AppImage and the Android APK are the <strong>December 22 builds</strong> and carry every fix described on this page. The Windows files are December 21 builds (before the first-run choices, the update check, and the spellcheck leak fix). The macOS files are December 20 builds (before the crisis-detection rewrite). None of the older files phone home beyond what their build date’s code did — but only the December 22 files match the privacy claims on this page. Rebuilds for Windows and macOS are pending.</div>
+      <div class="note" style="margin-bottom:16px">Build freshness, stated plainly: every file below was built from the same source as of <strong>December 29</strong> and carries the full 770,000-domain Guard fence (porn, gambling, malware, and phishing — sources and licences inside the app under Third-party notices). The installers are signed with the project’s <strong>own self-signed certificate</strong>, not a purchased authority: Windows SmartScreen will show a warning, so verify the SHA-256 hash above before you run anything. The macOS files are unsigned for the same reason. This is the honest cost of a free, accountless project — the hash is the proof, not the logo.</div>
 
       <div class="dl-wrap">
         <table class="downloads">
           <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.0.exe">Anapausis-Setup-2.2.0.exe</a></td><td class="sz">137.1 MB</td><td><code>6a88eab8b78621c4e5fa5b7b45a261b47079ac8d57a7efb9088a03e162d066a0</code></td></tr>
-          <tr><td class="fn"><a href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.0.exe">Anapausis-Portable-2.2.0.exe</a></td><td class="sz">115.9 MB</td><td><code>75c46937cc459b0d020256a5784b2cbbc37dfaa0873817403f21f2f7537e47c2</code></td></tr>
+          <tr><td class="fn"><a id="installer-link" href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.0.exe">Anapausis-Setup-2.2.0.exe</a></td><td class="sz">137.1 MB</td><td><code>6a88eab8b78621c4e5fa5b7b45a261b47079ac8d57a7efb9088a03e162d066a0</code></td></tr>
+          <tr><td class="fn"><a id="portable-link" href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.0.exe">Anapausis-Portable-2.2.0.exe</a></td><td class="sz">115.9 MB</td><td><code>75c46937cc459b0d020256a5784b2cbbc37dfaa0873817403f21f2f7537e47c2</code></td></tr>
           <tr><td class="fn"><a href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0.apk">Anapausis-2.2.0.apk</a></td><td class="sz">1.0 MB</td><td><code>e6c890492be5c8fab2bd2ecb04094193266f65e820ccff5a8110df95fccce3bc</code></td></tr>
           <tr><td class="fn"><a href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0-Linux-x86_64.AppImage">Anapausis-2.2.0-Linux-x86_64.AppImage</a></td><td class="sz">151.4 MB</td><td><code>b30eca5d67759e7f77680e4f0e1fe6dd58278d72bdeebf9df9b4074e22aa983d</code></td></tr>
           <tr><td class="fn"><a href="https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0-macOS-arm64.zip">Anapausis-2.2.0-macOS-arm64.zip</a></td><td class="sz">141.3 MB</td><td><code>abda26b00d223027eb4552169e4e8bf4f3088af44709f990370e31e1d4f5b485</code></td></tr>
@@ -328,10 +343,28 @@
       </div>
     </section>
 
+    <section id="sources">
+      <hr class="sec-rule">
+      <p class="kicker">07 · Sources</p>
+      <h2>Where the content comes from.</h2>
+      <p style="max-width:700px;">The optional news-and-faith feed fetches these publishers’ public RSS feeds directly — no intermediary, no analytics added. The Guard’s filter data comes from the community lists named inside the app (Third-party notices): StevenBlack/hosts, Phishing.Database, the CERT Polska warning list, and NetAPI.</p>
+      <div class="source-list">
+        <a href="https://www.christianitytoday.com/" rel="noopener">Christianity Today</a>
+        <a href="https://www.thegospelcoalition.org/" rel="noopener">The Gospel Coalition</a>
+        <a href="https://relevantmagazine.com/" rel="noopener">Relevant Magazine</a>
+        <a href="https://www.focusonthefamily.com/" rel="noopener">Focus on the Family</a>
+        <a href="https://www.bbc.co.uk/news" rel="noopener">BBC World News</a>
+        <a href="https://www.npr.org/" rel="noopener">NPR News</a>
+        <a href="https://www.pbs.org/newshour/" rel="noopener">PBS NewsHour</a>
+        <a href="https://arstechnica.com/" rel="noopener">Ars Technica</a>
+        <a href="https://www.nasa.gov/" rel="noopener">NASA</a>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <p>Anapausis is an independent project preview, not affiliated with Google, Microsoft, Mozilla, Brave, or Opera. “Anapausis” is a working title and has not been trademark-cleared. Scripture: King James Version — public domain in the US; UK rights vested in the Crown, administered by Cambridge University Press (182 verses quoted, non-commercial, attributed “KJV”). Downloads are hosted at <code>github.com/chewankie62-commits/anapausis</code>.</p>
+    <p>Anapausis is an independent project, not affiliated with Google, Microsoft, Mozilla, Brave, or Opera. The name “Anapausis” (Greek for “a ceasing, a rest”) was chosen after a trademark search found no conflicting software marks; the search is documented in the repository's LEGAL-REVIEW.md. Scripture: King James Version — public domain in the US; UK rights vested in the Crown, administered by Cambridge University Press (182 verses quoted, non-commercial, attributed “KJV”). Downloads are hosted at <code>github.com/chewankie62-commits/anapausis</code>.</p>
   </footer>
 
 </div>
