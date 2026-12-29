@@ -94,9 +94,13 @@ for (const htmlFile of ['index.html', 'index.template.html']) {
   let html = fs.readFileSync(htmlPath, 'utf8');
   const tableRe = /<table class="downloads">\s*<tr><th>File<\/th><th>Size<\/th><th>SHA-256<\/th><\/tr>[\s\S]*?<\/table>/;
   if (!tableRe.test(html)) fail(`${htmlFile}: download table not found`);
-  const rows = entries.map(e =>
-    `          <tr><td class="fn"><a href="${LINK_BASE}${e.file}">${e.file}</a></td><td class="sz">${e.displaySize}</td><td><code>${e.hash}</code></td></tr>`
-  ).join('\n');
+  const rows = entries.map(e => {
+    /* the QA contract ids live on these two anchors — regenerating rows must
+     * not strip them (scripts/test-ui.js asserts on them) */
+    const anchorId = e.file === `Anapausis-Setup-${VERSION}.exe` ? ' id="installer-link"'
+      : e.file === `Anapausis-Portable-${VERSION}.exe` ? ' id="portable-link"' : '';
+    return `          <tr><td class="fn"><a${anchorId} href="${LINK_BASE}${e.file}">${e.file}</a></td><td class="sz">${e.displaySize}</td><td><code>${e.hash}</code></td></tr>`;
+  }).join('\n');
   html = html.replace(tableRe,
     `<table class="downloads">\n          <tr><th>File</th><th>Size</th><th>SHA-256</th></tr>\n${rows}\n        </table>`);
   /* any version-specific copy must match */
