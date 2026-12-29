@@ -7,6 +7,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "releases.json",
+      "use": "@vercel/static"
+    },
+    {
       "src": "index.template.html",
       "use": "@vercel/static"
     },
