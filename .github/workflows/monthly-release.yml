@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # full history + tags — the bump diff needs them
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
@@ -21,10 +22,11 @@ jobs:
       - name: Version bump (patch) — only if the source changed since the last release
         run: |
           LAST_TAG=$(curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" | jq -r '.tag_name // "none"')
-          if [ "$LAST_TAG" != "none" ]; then
-            CHANGES=$(git diff --name-only $LAST_TAG HEAD -- electron shared renderer android scripts web-vercel .github | wc -l)
-            if [ "$CHANGES" -eq 0 ]; then echo "No source changes since $LAST_TAG — skipping monthly release."; exit 0; fi
+          CHANGES=1
+          if [ "$LAST_TAG" != "none" ] && git rev-parse -q --verify "$LAST_TAG" > /dev/null 2>&1; then
+            CHANGES=$(git diff --name-only "$LAST_TAG" HEAD -- electron shared renderer android scripts web-vercel .github | wc -l)
           fi
+          if [ "$CHANGES" -eq 0 ]; then echo "No source changes since $LAST_TAG — skipping monthly release."; exit 0; fi
           node -e "
           const fs = require('fs');
           const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
