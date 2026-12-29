@@ -20,7 +20,7 @@ jobs:
 
       - name: Version bump (patch) — only if the source changed since the last release
         run: |
-          LAST_TAG=$(curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" | jq -r .tag_name // "none")
+          LAST_TAG=$(curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" | jq -r '.tag_name // "none"')
           if [ "$LAST_TAG" != "none" ]; then
             CHANGES=$(git diff --name-only $LAST_TAG HEAD -- electron shared renderer android scripts web-vercel .github | wc -l)
             if [ "$CHANGES" -eq 0 ]; then echo "No source changes since $LAST_TAG — skipping monthly release."; exit 0; fi

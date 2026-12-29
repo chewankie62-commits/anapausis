@@ -1619,6 +1619,21 @@ function setupSessionFor(targetSession) {
     }).catch(() => callback(false));
   });
 
+  /* The check handler gates the synchronous navigator.permissions.query path —
+   * without it a site can be told "prompt" by the request handler while the
+   * synchronous check still succeeds. Same policy, evaluated without UI. */
+  targetSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
+    const s = store.settings();
+    const alwaysDeny = new Set(['midi', 'midiSysex', 'serial', 'bluetooth', 'usb', 'background-sync', 'mediaKeySystem',
+      'pointerLock', 'openExternal', 'unknown', 'fileSystem', 'top-level-storage-access', 'window-management']);
+    if (alwaysDeny.has(permission) || s.denyPermissions) return false;
+    if (permission === 'fullscreen') return true;
+    const promptable = new Set(['notifications', 'geolocation', 'camera', 'microphone', 'media', 'display-capture', 'clipboard-read']);
+    if (!promptable.has(permission) || !requestingOrigin) return false;
+    const permitted = (s.sitePermissions && s.sitePermissions[requestingOrigin]) || [];
+    return permitted.includes(permission);
+  });
+
   targetSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
     const s = store.settings();
     if (!s.guardEnabled && !s.blockTrackers) return callback({ cancel: false });
