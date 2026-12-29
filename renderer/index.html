@@ -39,6 +39,7 @@
   <symbol id="i-break" viewBox="0 0 20 20"><path d="M10 3.2v13.6M4.1 6.6l11.8 6.8M15.9 6.6 4.1 13.4"/><circle cx="10" cy="10" r="2.1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-waves" viewBox="0 0 20 20"><path d="M3.2 8.2c2-2.2 4.6-2.2 6.8 0s4.8 2.2 6.8 0"/><path d="M3.2 12.2c2-2.2 4.6-2.2 6.8 0s4.8 2.2 6.8 0"/></symbol>
   <symbol id="i-verse" viewBox="0 0 20 20"><path d="M4 4.5h4.8c1.2 0 1.9.7 1.9 1.9v9.1c0-1.1-.7-1.8-1.9-1.8H4V4.5Z"/><path d="M16 4.5h-3.4c-1.2 0-1.9.7-1.9 1.9v9.1c0-1.1.7-1.8 1.9-1.8H16V4.5Z"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 20 20"><path d="M10 3.2c3.9 0 6.8 2.5 6.8 5.8s-2.9 5.8-6.8 5.8c-.7 0-1.4-.1-2-.3L4.6 16l.9-3c-1.5-1-2.3-2.5-2.3-4 0-3.3 2.9-5.8 6.8-5.8Z"/><circle cx="7" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r=".9" fill="currentColor" stroke="none"/><circle cx="13" cy="9" r=".9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-more" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="8.6" height="8.6" rx="1.3"/><path d="M12.8 7V4.6H4.6v8.2H7"/></symbol>
   <symbol id="i-external" viewBox="0 0 20 20"><path d="M11 4.2h4.8V9"/><path d="m15.8 4.2-6.8 6.8"/><path d="M14.8 12.2v3.3H4.5V5.2h3.3"/></symbol>
@@ -184,6 +185,10 @@
           <svg class="i"><use href="#i-leaf"/></svg>
           <span class="rail-label">Counsel</span>
         </button>
+        <button class="rail-btn" id="rail-ask" data-rail="ask" title="Ask Anapausis — private assistant in the side panel">
+          <svg class="i"><use href="#i-ask"/></svg>
+          <span class="rail-label">Ask</span>
+        </button>
         <button class="rail-btn" id="rail-guard" data-rail="guard" title="Pure Web Guard">
           <svg class="i"><use href="#i-shield"/></svg>
           <span class="rail-label">Guard</span>
@@ -234,6 +239,7 @@
         <button class="omni-btn" id="panel-close" aria-label="Close panel"><svg class="i"><use href="#i-close"/></svg></button>
       </div>
       <div class="panel-tabs" id="panel-tabs">
+        <button data-panel="ask">Ask</button>
         <button data-panel="customize" class="active">Customize</button>
         <button data-panel="extensions">Extensions</button>
         <button data-panel="bookmarks">Bookmarks</button>

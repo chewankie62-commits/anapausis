@@ -309,6 +309,7 @@
     /* Faith choices from the first run */
     $('rail-today').hidden = faith !== 'full';
     $('rail-counsel').hidden = faith === 'off';
+    $('rail-ask').hidden = faith === 'off';
 
     $('rail-home').classList.toggle('active', cur === 'newtab' || cur === 'welcome');
     $('rail-news').classList.toggle('active', cur === 'news');
@@ -319,6 +320,7 @@
     $('rail-customize').classList.toggle('active', panelOpen === 'customize' || cur === 'settings');
     $('rail-today').classList.toggle('active', cur === 'today');
     $('rail-counsel').classList.toggle('active', cur === 'counsel');
+    $('rail-ask').classList.toggle('active', panelOpen === 'ask');
     $('rail-break').classList.toggle('active', railPopover === 'break');
     $('rail-boosts').classList.toggle('active', railPopover === 'boosts' || Sound.getState().playing);
     $('rail-guard').classList.toggle('active', railPopover === 'guard');
@@ -965,6 +967,108 @@ function renderTodayPage() {
     renderViewport();
   }
 
+  /* ── ASK — the private assistant, docked in the side panel ──────────
+   * Copilot/Duck.ai-style: available on any tab, slides in from the right,
+   * never navigates away. On-device Counsel answers by default; cloud mode
+   * (your own key) is opt-in and crisis-first either way. */
+  let askThread = [];
+
+  function askMode() {
+    const s = S.settings || {};
+    return (s.aiEnabled && s.aiApiKey && s.aiBaseUrl) ? 'cloud' : 'ondevice';
+  }
+
+  function askOpener() {
+    const s = S.settings || {};
+    if (askMode() === 'cloud') {
+      return 'Ask away — cloud mode is on (' + (s.aiModel || 'your model') + '). Your words go straight from this device to your provider, crisis messages excepted, and nothing is stored.';
+    }
+    return 'Ask away — I answer on-device, and nothing you write leaves this browser. Turn on cloud mode in Settings if you want a bigger brain (your own key, your own provider).';
+  }
+
+  function askBubbleHtml(msg) {
+    if (msg.who === 'you') {
+      return '<div class="c-msg you"><span>' + esc(msg.text) + '</span></div>';
+    }
+    let html = '<div class="c-msg counsel"><div class="c-opener">' + esc(msg.text) + '</div>';
+    if (msg.cloud) {
+      html += '<div class="kicker" style="font-size:9.5px;margin-bottom:4px">Cloud AI · your key · not stored' +
+        (msg.lang ? ' · ' + esc(msg.lang) : '') + '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderAskPanel(body) {
+    const mode = askMode();
+    if (!askThread.length) {
+      askThread.push({ who: 'ask', text: askOpener(), cloud: false });
+    }
+    body.innerHTML =
+      '<div id="ask-thread" class="ask-thread">' +
+        askThread.map(askBubbleHtml).join('') +
+      '</div>' +
+      '<form id="ask-form" class="ask-compose">' +
+        '<textarea id="ask-input" class="text-input" rows="2" placeholder="Ask anything — any language" aria-label="Ask Anapausis"></textarea>' +
+        '<div class="btn-row" style="margin-top:8px">' +
+          '<button type="submit" class="pill-btn sm">Send</button>' +
+          '<button type="button" class="pill-btn glass sm" data-act="ask-quote-page">' + ico('i-copy') + ' Quote page selection</button>' +
+        '</div>' +
+        '<div class="ask-foot">' + (mode === 'cloud'
+          ? ico('i-external') + ' Cloud: your key, direct to your provider, never stored'
+          : ico('i-lock') + ' On-device: never leaves this browser') + '</div>' +
+      '</form>';
+    const threadEl = $('ask-thread');
+    threadEl.scrollTop = threadEl.scrollHeight;
+    const input = $('ask-input');
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ask-form').requestSubmit(); }
+    });
+  }
+
+  async function sendAsk(raw) {
+    const userText = String(raw || '').trim();
+    if (!userText) return;
+    const mode = askMode();
+    if (mode === 'cloud') {
+      /* crisis-first, exactly like the Counsel page: a crisis message is
+       * answered on-device and never leaves the machine. */
+      const offline = C.reply(userText, counselSalt, { country: userCountry() });
+      if (offline.crisis) {
+        askThread.push({ who: 'you', text: userText });
+        askThread.push({ who: 'ask', text: offline.opener + (offline.crisisNote ? ' · ' + offline.crisisNote : ''), cloud: false });
+        lastViewportSig = '';
+        renderPanel(true);
+        return;
+      }
+      counselSalt += 1;
+      const history = askThread.filter(m => m.who === 'you' || m.who === 'ask' && m.cloud).slice(-8)
+        .map(m => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text }));
+      askThread.push({ who: 'you', text: userText });
+      askThread.push({ who: 'ask', text: 'Thinking…', cloud: true, pending: true });
+      lastViewportSig = '';
+      renderPanel(true);
+      const res = await call('ai:chat', { messages: history.concat([{ role: 'user', content: userText }]) });
+      askThread = askThread.filter(m => !m.pending);
+      if (res && res.text) {
+        const lang = window.SelahAI && window.SelahAI.detectLanguage(userText);
+        askThread.push({ who: 'ask', text: res.text, cloud: true, lang: lang && lang.label });
+      } else {
+        askThread.push({ who: 'ask', text: 'Cloud AI did not answer (' + ((res && res.error) || 'network') + ') — here is the on-device take instead: ' + C.reply(userText, counselSalt, { country: userCountry() }).opener, cloud: false });
+        counselSalt += 1;
+      }
+      lastViewportSig = '';
+      renderPanel(true);
+    } else {
+      const data = C.reply(userText, counselSalt, { country: userCountry() });
+      askThread.push({ who: 'you', text: userText });
+      askThread.push({ who: 'ask', text: data.opener + (data.verse ? ' “' + data.verse.text + '” — ' + data.verse.ref + ' (KJV)' : ''), cloud: false });
+      counselSalt += 1;
+      lastViewportSig = '';
+      renderPanel(true);
+    }
+  }
+
   function userCountry() {
     const s = S.settings || {};
     if (s.crisisCountry) return s.crisisCountry === 'XX' ? '' : s.crisisCountry;
@@ -1599,11 +1703,13 @@ function renderTodayPage() {
     const ae = document.activeElement;
     if (!force && body.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
 
-    const titles = { customize: 'Easy Setup', extensions: 'Extensions', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' };
+    const titles = { ask: 'Ask Anapausis', customize: 'Easy Setup', extensions: 'Extensions', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' };
     $('panel-title').textContent = titles[panelOpen] || 'Anapausis';
     Array.prototype.forEach.call($('panel-tabs').children, b => b.classList.toggle('active', b.dataset.panel === panelOpen));
 
-    if (panelOpen === 'customize') {
+    if (panelOpen === 'ask') {
+      renderAskPanel(body);
+    } else if (panelOpen === 'customize') {
       body.innerHTML = renderCustomizationControls(false) +
         '<div class="panel-section"><h3>Quick Guard</h3>' +
           toggleField('guardEnabled', 'Pure Web Guard', 'Filter explicit, gambling & harmful sites.', (S.settings || {}).guardEnabled !== false) +
@@ -1809,6 +1915,7 @@ function renderTodayPage() {
     { label: 'Close current tab', icon: 'i-close', run: () => call('tab:close', { id: (activeTab() || {}).id }) },
     { label: 'Open Start Page', icon: 'i-grid', run: () => openInternal('selah://newtab') },
     { label: 'Open Counsel', icon: 'i-leaf', run: () => openInternal('selah://counsel') },
+    { label: 'Ask Anapausis AI', icon: 'i-ask', run: () => openPanel('ask') },
     { label: 'Open Daily Scripture', icon: 'i-verse', run: () => openInternal('selah://today') },
     { label: 'Open News feed', icon: 'i-news', run: () => openInternal('selah://news') },
     { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('selah://pdf') },
@@ -2160,6 +2267,10 @@ function renderTodayPage() {
         e.preventDefault();
         const inp = $('counsel-input');
         if (inp && inp.value.trim()) { sendCounsel(inp.value.trim()); inp.value = ''; }
+      } else if (e.target.id === 'ask-form') {
+        e.preventDefault();
+        const inp = $('ask-input');
+        if (inp && inp.value.trim()) { const v = inp.value.trim(); inp.value = ''; sendAsk(v); }
       } else if (e.target.id === 'workspace-form') {
         e.preventDefault();
         const name = ($('workspace-name-in') || {}).value || '';
@@ -2206,6 +2317,7 @@ function renderTodayPage() {
         else if (r === 'news') openInternal('selah://news');
         else if (r === 'today') openInternal('selah://today');
         else if (r === 'counsel') openInternal('selah://counsel');
+        else if (r === 'ask') { if (panelOpen === 'ask') closePanel(); else openPanel('ask'); }
         else if (r === 'extensions') openInternal('selah://extensions');
         else if (r === 'bookmarks' || r === 'history' || r === 'downloads' || r === 'customize') {
           if (panelOpen === r) closePanel(); else openPanel(r);
@@ -2379,6 +2491,15 @@ function renderTodayPage() {
           sendCounsel(last ? last.text + ' tell me another way' : 'temptation');
         }
         else if (a === 'counsel-today') openInternal('selah://today');
+        else if (a === 'ask-quote-page') {
+          const sel = await call('page:get-selection', {});
+          if (sel && sel.text) {
+            const inp = $('ask-input');
+            if (inp) { inp.value = 'About this text from the page: “' + String(sel.text).slice(0, 1200) + '” — explain it simply.'; inp.focus(); }
+          } else {
+            showToast('Select some text on the page first', 'info');
+          }
+        }
         else if (a === 'open-extensions') { closePanel(); call('tab:new', { url: 'selah://extensions' }); }
         else if (a === 'open-settings') { closePanel(); call('tab:new', { url: 'selah://settings' }); }
         else if (a === 'open-settings-guard') { railPopover = null; renderRailPopover(); settingsCat = 'guard'; call('tab:new', { url: 'selah://settings' }); }

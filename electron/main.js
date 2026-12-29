@@ -429,7 +429,13 @@ async function aiChat(payload) {
     const json = await res.json();
     const text = selahAI.extractReply(json);
     if (!text) return { error: 'empty' };
-    return { text };
+    /* last-line defence: the reply is re-checked for crisis patterns and
+     * key-like leaks before it is shown anywhere (the renderer gates the
+     * request crisis-first; this gates the response) */
+    const clean = selahAI.sanitizeReply(text);
+    if (!clean) return { error: 'empty' };
+    if (clean.blocked) return { text: clean.text, filtered: true };
+    return { text: clean.text };
   } catch (err) {
     return { error: err && err.name === 'AbortError' ? 'timeout' : 'network' };
   }
@@ -1752,6 +1758,16 @@ function registerIpc() {
       case 'private:exit': exitPrivateTabs(); return statePayload(true);
       case 'nav:go': navigate(payload.input, payload.id); return statePayload(false);
       case 'nav:action': navAction(payload.action, payload.id); return statePayload(false);
+      case 'page:get-selection': {
+        /* Explicit, user-initiated "quote this page text" for the Ask panel —
+         * nothing is read from a page unless the user clicks the button. */
+        const wcSel = win && !win.isDestroyed() ? win.webContents : null;
+        if (!wcSel) return { text: '' };
+        try {
+          const js = 'window.getSelection ? String(window.getSelection()).slice(0, 2000) : ""';
+          return { text: await wcSel.executeJavaScript(js, false) };
+        } catch (e) { return { text: '' }; }
+      }
       case 'nav:allowOnce': {
         const s = store.settings();
         if (s.guardLocked || s.allowBypass === false) {

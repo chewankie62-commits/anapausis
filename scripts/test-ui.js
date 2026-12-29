@@ -168,6 +168,20 @@ const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
   await page.locator('select[data-setting="fontSize"]').selectOption('large');
   assert('large text size setting reaches the document', await page.locator('html').getAttribute('data-size') === 'large');
 
+  /* Ask panel: the private assistant docked in the side panel. */
+  await page.locator('#rail-ask').click();
+  await page.waitForSelector('#panel:not([hidden])');
+  assert('Ask panel opens from the rail with the on-device opener',
+    await page.locator('#panel-title').innerText().then(t => t.includes('Ask')) &&
+    await page.locator('#ask-thread .c-msg').count() >= 1);
+  await page.fill('#ask-input', 'I cannot sleep at all lately');
+  await page.locator('#ask-form button[type="submit"]').click();
+  await page.waitForTimeout(1500);
+  const askBody = await page.locator('#panel-body').innerText();
+  assert('Ask panel answers on-device when cloud is off (nothing sent anywhere)',
+    askBody.length > 60 && /never leaves this browser/i.test(askBody));
+  await page.locator('#panel-close').click();
+
   /* Appearance and narrow viewport smoke checks. */
   await page.locator('#rail-customize').click();
   await page.waitForSelector('#panel:not([hidden])');

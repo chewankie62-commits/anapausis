@@ -1304,6 +1304,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .panel-tabs button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .panel-body { flex: 1; overflow-y: auto; padding: 14px 16px 26px; }
 
+/* Ask panel (Copilot-style assistant, docked right) */
+.ask-thread { display: flex; flex-direction: column; gap: 10px; min-height: 120px; margin-bottom: 14px; }
+.ask-compose textarea { width: 100%; resize: vertical; font: inherit; }
+.ask-foot { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.ask-foot .i { width: 12px; height: 12px; flex: none; }
+
 .panel-section { margin-bottom: 20px; }
 .panel-section > h3 { margin: 0 0 10px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .panel-section .hint { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 6px 0 0; }

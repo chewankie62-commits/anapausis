@@ -346,7 +346,8 @@ ok('near-miss ledger: accepted FPs are documented and limited',
 /* ---------- Optional cloud AI (BYOK) ---------- */
 section('Counsel AI');
 const AI = require('../shared/ai');
-ok('AI defaults to disabled with an OpenAI-compatible base', AI.DEFAULTS.aiEnabled === false && /https:\/\/api\.openai\.com\/v1/.test(AI.DEFAULTS.aiBaseUrl));
+ok('AI defaults to disabled with the NVIDIA NIM endpoint', AI.DEFAULTS.aiEnabled === false && /https:\/\/integrate\.api\.nvidia\.com\/v1/.test(AI.DEFAULTS.aiBaseUrl) && AI.DEFAULTS.aiModel === 'meta/llama-3.1-8b-instruct');
+ok('AI ships a provider registry with NVIDIA first and a loopback Ollama option', Array.isArray(AI.PROVIDERS) && AI.PROVIDERS[0].id === 'nvidia' && AI.PROVIDERS.some(p => p.local === true));
 ok('AI refuses to build a request when disabled or keyless', AI.isConfigured({ aiEnabled: true }) === false && ['bad-key', 'bad-base-url'].includes(AI.buildChatRequest([{ role: 'user', content: 'x' }], { aiEnabled: true }).error));
 ok('AI rejects non-https and junk base URLs', ['http://api.openai.com/v1', 'file:///etc', 'https:///nohost', ''].every(u => AI.sanitizeBaseUrl(u) === null));
 ok('AI builds a POST to {base}/chat/completions with the key in the header only', (() => {
@@ -362,7 +363,36 @@ ok('AI trims the thread to the last 8 turns and caps message size', (() => {
 ok('AI crisis lines are in the system prompt for every provider', (() => {
   const r = AI.buildChatRequest([{ role: 'user', content: 'x' }], { aiEnabled: true, aiApiKey: 'sk-test-12345678', aiBaseUrl: 'https://api.openai.com/v1', aiModel: 'm1' });
   const sys = JSON.parse(r.init.body).messages[0].content;
-  return /988/.test(sys) && /1511/.test(sys) && /3114/.test(sys) && /116 123/.test(sys);
+  return /988/.test(sys) && /3114/.test(sys) && /116 123/.test(sys) && /green line 116/.test(sys) && /findahelpline\.com/.test(sys);
+})());
+ok('AI system prompt instructs reply-in-the-user-language (multilingual by default)', (() => {
+  const sys = AI.systemPrompt();
+  return /SAME LANGUAGE/i.test(sys);
+})());
+ok('AI detects the message language locally (Latin + non-Latin scripts)', (() => {
+  const cases = [
+    ['Je ne peux plus dormir, aide-moi', 'fr'],
+    ['Não consigo dormir', 'pt'],
+    ['No puedo dormir', 'es'],
+    ['Non riesco a dormire', 'it'],
+    ['Ich kann nicht schlafen', 'de'],
+    ['Ik kan niet slapen', 'nl'],
+    ['眠れない', 'ja'],
+    ['잠이 안 와요', 'ko'],
+    ['我睡不着', 'zh'],
+    ['كنت لا أستطيع النوم', 'ar'],
+    ['мне не спится', 'ru'],
+    ['ไม่หลับ', 'th']
+  ];
+  return cases.every(([t, code]) => (AI.detectLanguage(t) || {}).code === code);
+})());
+ok('AI allows plain-http loopback (Ollama) but nothing else over http', AI.sanitizeBaseUrl('http://localhost:11434/v1') !== null && AI.sanitizeBaseUrl('http://api.openai.com/v1') === null);
+ok('AI Ollama builds without a key; cloud providers refuse', AI.buildChatRequest([{ role: 'user', content: 'hi' }], { aiBaseUrl: 'http://localhost:11434/v1', aiModel: 'llama3.1' }).url !== undefined && ['bad-key'].includes(AI.buildChatRequest([{ role: 'user', content: 'hi' }], { aiBaseUrl: 'https://api.openai.com/v1', aiModel: 'gpt-4o-mini' }).error));
+ok('AI sanitizer blocks harmful model replies and key leaks, passes safe ones', (() => {
+  const bad1 = AI.sanitizeReply('Why not just end it all?', null);
+  const bad2 = AI.sanitizeReply('use key nvapi-abcd12345678xyz locally', null);
+  const good = AI.sanitizeReply('Breathe slowly. Four counts in, six out.', null);
+  return bad1.blocked === true && bad2.blocked === false && bad2.text.includes('[redacted]') && good.blocked === false;
 })());
 ok('main process wires ai:chat, ai:status and electron-updater', (() => {
   const m = fs.readFileSync('electron/main.js', 'utf8');
