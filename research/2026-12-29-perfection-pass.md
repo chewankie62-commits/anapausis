@@ -71,10 +71,52 @@ and licensed for this use.
 **Code changes:** `shared/counsel.js` (HELPLINES + COUNTRY_ALIASES + header note),
 `renderer/app.js` (picker options incl. corrected Cameroon label → "116 (green line)").
 
-## Topic 3 — Site structure & SEO (in progress)
+## Topic 3 — Site structure & SEO
 
-*(to be appended)*
+**Decision:** added `<link rel="canonical">` + Organization JSON-LD (safe type, no
+rating requirement); deliberately did NOT add SoftwareApplication (requires a real
+on-page aggregateRating we don't have — would fail validation and violate Google's
+quality rules) or FAQPage JSON-LD (Google killed FAQ rich results 2026-05-07; visible
+FAQ kept for readers + AI extraction). Added a Sources section (9 feed publishers +
+filter-list transparency) and a machine-checkable trust contract (`#release-version`,
+`#installer-link`, `#portable-link` ids asserted by the UI suite).
 
-## Topic 4 — Electron hardening & wellbeing research (pending)
+| # | Source | Status | What it told us |
+|---|--------|--------|-----------------|
+| 42 | developers.google.com/search/docs/appearance/structured-data/software-app | consulted | SoftwareApplication required props: name, offers.price (0 if free), aggregateRating or review — ratings must be real and shown on the page |
+| 43 | dev.to/akaranjkar08/json-ld-rich-results-2026 | consulted | FAQ rich results ended 2026-05-07; docs removed 2026-06-15; still-working types list |
+| 44 | alevdigital.com/blog/faq-structured-data-2026/ | consulted | FAQPage one per URL; markup must match visible text; retirement timeline |
+| 45 | reslug.com/guides/schema-markup-json-ld-guide | consulted | JSON-LD preferred over microdata; validator vs Rich Results Test distinction |
+| 46 | visively.com/kb/content/structured-data-json-ld | consulted | Eligibility ≠ appearance; self-reviews forbidden; markup must match visible page |
 
-*(to be appended)*
+**Code changes:** `web-vercel/index.html` + `index.template.html` (canonical,
+Organization JSON-LD, #sources section, trust ids, refreshed build-freshness note),
+`scripts/preview-server.js` (serve the DEPLOYED site copy at "/" so QA tests what the
+public sees + web-vercel/ asset fallback).
+
+## Topic 4 — Electron hardening & wellbeing research
+
+**Decision:** audited `electron/main.js` against the 2026 hardening checklists —
+already compliant on sandbox/contextIsolation/nodeIntegration/webSecurity/webviewTag/
+allowRunningInsecureContent/will-navigate/setWindowOpenHandler/permission request
+handler (deny-by-default with per-origin memory)/openExternal allowlist/strict CSP.
+Added the one gap found: `setPermissionCheckHandler` (gates the synchronous
+navigator.permissions path; same policy as the request handler). Electron fuses
+(RunAsNode/NODE_OPTIONS off, ASAR integrity) noted for the next release — needs
+`@electron/fuses` dependency, deliberately not added mid-release.
+
+| # | Source | Status | What it told us |
+|---|--------|--------|-----------------|
+| 47 | electronjs.org/docs/latest/tutorial/security | consulted | Official checklist: sandbox, isolation, permission handlers, CSP, sender validation |
+| 48 | dev.to/mp3sss31/electron-security-hardening… | consulted | Boundary table; setPermissionCheckHandler is the one that gates navigator.permissions.query; sender-frame validation |
+| 49 | nhimg.org/electron-and-desktop-app-security-guide | consulted | Defaults table (sandbox true since Electron 20); will-navigate startsWith bypass warning |
+| 50 | github.com/electron/electron/blob/v12.0.15/docs/tutorial/security.md | consulted | Original 10-point list (secure content, no nodeIntegration on remote content) |
+| 51 | github.com/harshiit-rana/Autonomous-browser/issues/163 | consulted | SEC-08 checklist: fuses, CDP exposure, IPC contract, navigation guards |
+
+**Code changes:** `electron/main.js` (setPermissionCheckHandler).
+
+## Running totals
+- 51 sources logged across 4 topics (blocklist data fetched from 4, helpline numbers
+  cross-checked against 3 independent directories, every number carries its own
+  official `source` URL inside the app).
+- All suites green after every change: 231 static / 104 integration / 78 UI / 17 deep-QA.
