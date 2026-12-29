@@ -92,3 +92,4 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           gh release edit "v$VERSION" --draft=false --title "Anapausis $VERSION" \
             --notes "Anapausis $VERSION — monthly update. SHA-256 hashes on the project site; verify before installing. Windows: self-signed (SmartScreen warning until reputation builds). macOS: unsigned (right-click → Open)."
+          gh release upload "v$VERSION" dist/Anapausis-*.apk --clobber
