@@ -1,6 +1,6 @@
-6ea03579ac399ae316261ae1c4e80679272a48b1dba06f926fa4263302bbc1b1  dist/Anapausis-Setup-2.2.3.exe
-d481ec4bba61c1b9608f8f1202a8d8510f85511b17e5bdf9631de02bf13c8f00  dist/Anapausis-Portable-2.2.3.exe
-4895969744330d56da4f084d28133d915e3db2013ee58ffdaa080c8539b4c3a2  dist/Anapausis-2.2.3.apk
-d5fd7c6b441d2c7aae990aa86890c29be21810b76fe6eb2dc564bf9087338de8  dist/Anapausis-2.2.3-Linux-x86_64.AppImage
-1ad7dadf1adb14b16ce5ce576dc4e14cb0474b79ac26d5a7b9d7ab1e0c7135dc  dist/Anapausis-2.2.3-macOS-arm64.zip
-a7518cadaaf3287f26f9c866dc4b6ab33900193a913d9bbc353cee6a7750e31d  dist/Anapausis-2.2.3-macOS-x64.zip
+9e5570145bdd372d349e2b5a687a47ed8d709ec4d6dcd25110d8cff6d8083a3e  dist/Anapausis-Setup-2.2.4.exe
+d4bb54664e758878af920b52cb95cb0246946a2124a0237f75b094c1693ab9f7  dist/Anapausis-Portable-2.2.4.exe
+aab9309cc29cb434b503116bb61dec6c49fd590f6121dcd91020d0a7ce414a9a  dist/Anapausis-2.2.4.apk
+b7ad23a0d2f6fb331c57ccf1f0589c6f0d3e8738c1da7c225bb99ecac2378490  dist/Anapausis-2.2.4-Linux-x86_64.AppImage
+b87ee56a966c655067c4d75c5bb5c4562c3bcea5ab14783933d2cc9156068936  dist/Anapausis-2.2.4-macOS-arm64.zip
+5c2dd6949981c1d68bdb9d2b9a43e7b501ae59349d24037929cf07477bc228db  dist/Anapausis-2.2.4-macOS-x64.zip

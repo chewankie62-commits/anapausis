@@ -1,6 +1,6 @@
 {
   "name": "anapausis",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "Anapausis Browser — a clear, privacy-minded Chromium browser with optional Scripture, focus, and content guardrails.",
   "main": "electron/main.js",
   "author": "Anapausis Browser Project",
