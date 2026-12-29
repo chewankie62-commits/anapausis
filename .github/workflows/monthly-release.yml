@@ -85,6 +85,11 @@ jobs:
           echo "gvt1: $GVT1 | non-update external: $EXT"
           [ "$GVT1" -eq 0 ] && [ "$EXT" -eq 0 ] || { echo 'FAIL: unexplained egress — release stays draft'; exit 1; }
 
+      - name: Live-app smoke — drive the real app over CDP
+        run: |
+          npm i playwright-core --no-audit --no-fund
+          node scripts/app-smoke.js
+
       - name: Publish the release (only after every gate passed)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
