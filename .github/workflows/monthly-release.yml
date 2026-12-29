@@ -49,6 +49,14 @@ jobs:
 
       - name: Android build + signature verify
         run: |
+          # Ubuntu runners ship the SDK at $ANDROID_SDK_ROOT (build-tools 34 preinstalled)
+          export ANDROID_SDK="$ANDROID_SDK_ROOT"
+          ls "$ANDROID_SDK/build-tools" | head -3
+          BTVER=$(ls "$ANDROID_SDK/build-tools" | sort -V | tail -1)
+          ln -sfn "$ANDROID_SDK" android-sdk-link && mkdir -p android-sdk/build-tools android-sdk/platforms
+          ln -sfn "$ANDROID_SDK/build-tools/$BTVER" android-sdk/build-tools/34.0.0
+          ln -sfn "$ANDROID_SDK/platforms/android-34" android-sdk/platforms/android-34 2>/dev/null || true
+          [ -f android-sdk/platforms/android-34/android.jar ] || { echo "platform android-34 missing"; ls "$ANDROID_SDK/platforms"; exit 1; }
           bash scripts/build-android.sh
           android-sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Anapausis-*.apk
 
