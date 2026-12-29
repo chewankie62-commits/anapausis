@@ -2,15 +2,15 @@
   "product": "Anapausis",
   "version": "2.2.0",
   "channel": "project preview",
-  "released": "2026-12-28",
+  "released": "2026-12-29",
   "files": [
     {
       "platform": "Installer",
       "artifact": "Anapausis-Setup-2.2.0.exe",
       "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.0.exe",
-      "bytes": 142147977,
-      "size": "135.6 MB",
-      "sha256": "5a61e07181223341f3b53c6c2c9bc274e8598a8eb125d5e1df36ef2edd909009",
+      "bytes": 143807164,
+      "size": "137.1 MB",
+      "sha256": "6a88eab8b78621c4e5fa5b7b45a261b47079ac8d57a7efb9088a03e162d066a0",
       "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
     },
     {
@@ -26,36 +26,36 @@
       "platform": "Android APK",
       "artifact": "Anapausis-2.2.0.apk",
       "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0.apk",
-      "bytes": 62606,
-      "size": "61 KB",
-      "sha256": "398173601525bc186419441e3df031ef8594a73f19a79bf76c893994b43204c7",
+      "bytes": 1074388,
+      "size": "1.0 MB",
+      "sha256": "e6c890492be5c8fab2bd2ecb04094193266f65e820ccff5a8110df95fccce3bc",
       "signing": "APK signature v1+v2 (local keystore)"
     },
     {
       "platform": "Linux AppImage",
       "artifact": "Anapausis-2.2.0-Linux-x86_64.AppImage",
       "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0-Linux-x86_64.AppImage",
-      "bytes": 156705688,
-      "size": "149.4 MB",
-      "sha256": "487ff42658662b6ffc2c95a523ddb533689982ad3013bbf51db35197c5360633",
+      "bytes": 158747535,
+      "size": "151.4 MB",
+      "sha256": "b30eca5d67759e7f77680e4f0e1fe6dd58278d72bdeebf9df9b4074e22aa983d",
       "signing": "Unsigned AppImage"
     },
     {
       "platform": "macOS (Apple silicon)",
       "artifact": "Anapausis-2.2.0-macOS-arm64.zip",
       "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0-macOS-arm64.zip",
-      "bytes": 146269928,
-      "size": "139.5 MB",
-      "sha256": "2f987640b9e64ec04c96cee074f97095a347e02309c83ff430593c7569bc5aed",
+      "bytes": 148163551,
+      "size": "141.3 MB",
+      "sha256": "abda26b00d223027eb4552169e4e8bf4f3088af44709f990370e31e1d4f5b485",
       "signing": "Unsigned — right-click → Open on first launch"
     },
     {
       "platform": "macOS (Intel)",
       "artifact": "Anapausis-2.2.0-macOS-x64.zip",
       "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.0-macOS-x64.zip",
-      "bytes": 150422031,
-      "size": "143.5 MB",
-      "sha256": "8dc28240b2c9fec5f53565508096a5e65cf645fb4416a3297c5f2ad8ed5bea05",
+      "bytes": 152315654,
+      "size": "145.3 MB",
+      "sha256": "11a84646431324eaaa723f63dafbc3560585787f2a4eaac802d67daaa695d258",
       "signing": "Unsigned — right-click → Open on first launch"
     }
   ]
