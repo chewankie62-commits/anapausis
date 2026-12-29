@@ -60,7 +60,7 @@ if [ -f "$HOME/.config/anapausis/selah-state.json" ] || [ -f "/tmp/config/anapau
 fi
 SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 ./squashfs-root/anapausis \
   --headless --no-sandbox --disable-gpu --ozone-platform=headless --disable-dev-shm-usage \
-  --log-net-log="$ROOT/qa/smoke-updates-off.json" "selah://about" > /dev/null 2>&1 || true
+  --log-net-log="$ROOT/qa/smoke-updates-off.json" "anapausis://about" > /dev/null 2>&1 || true
 GVT1=$(grep -c gvt1 "$ROOT/qa/smoke-updates-off.json" || true)
 EXT=$(grep -oE '"url":"https?://[^"]+"' "$ROOT/qa/smoke-updates-off.json" | wc -l)
 echo "  updates-off: external requests = $EXT, gvt1 = $GVT1"

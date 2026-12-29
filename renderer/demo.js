@@ -22,7 +22,7 @@
     glassBlur: 22,
     glassOpacity: 62,
     searchEngine: 'duckduckgo',
-    homepage: 'selah://newtab',
+    homepage: 'anapausis://newtab',
     showBookmarksBar: false,
     showSidebar: true,
     showQuoteOnStart: true,
@@ -103,7 +103,7 @@
   function internalName(url) {
     try { return new URL(url).hostname; } catch (e) { return 'newtab'; }
   }
-  function isInternal(url) { return /^selah:\/\//i.test(String(url || '')); }
+  function isInternal(url) { return /^(selah|anapausis):\/\//i.test(String(url || '')); }
   function pageTitle(url) {
     return ({
       newtab: 'Start Page', welcome: 'Welcome', blocked: 'Held back', today: 'Daily Counsel', counsel: 'Anapausis Counsel', reader: 'Reader view',
@@ -205,13 +205,13 @@
 
   function createTab(url, activate, options) {
     options = options || {};
-    const raw = url || settings.homepage || 'selah://newtab';
+    const raw = url || settings.homepage || 'anapausis://newtab';
     const finalUrl = isInternal(raw) ? raw : G.enforceSafeSearch(settings.httpsOnly ? G.upgradeHttps(raw) : raw);
     const t = makeTab(finalUrl, activate, options.workspace, options.private);
     if (t.type === 'web') {
       const hit = G.classify(finalUrl, settings);
       if (hit) {
-        t.type = 'internal'; t.url = 'selah://blocked'; t.title = 'Held back';
+        t.type = 'internal'; t.url = 'anapausis://blocked'; t.title = 'Held back';
         const pick = D.pickForTheme('temptation', finalUrl);
         t.blockedInfo = { url: finalUrl, host: hit.host, category: hit.category, label: hit.label, blurb: hit.blurb, matchedIn: hit.matchedIn || 'domain', searchQuery: hit.searchQuery || '', verse: pick.verse, advice: pick.advice };
         if (!t.private) { stats.blockedToday += 1; stats.blockedTotal += 1; }
@@ -235,7 +235,7 @@
       const next = wsTabs[wsTabs.length - 1] || tabs[Math.min(i, tabs.length - 1)];
       activeId = next ? next.id : null;
     }
-    if (!wsTabs.length) makeTab('selah://newtab', true, ws, false);
+    if (!wsTabs.length) makeTab('anapausis://newtab', true, ws, false);
     return state(true);
   }
 
@@ -249,7 +249,7 @@
     const ws = { id: uid('ws'), name: clean, icon: 'i-grid' };
     workspaces.push(ws);
     settings.activeWorkspace = ws.id;
-    makeTab('selah://newtab', true, ws.id, false);
+    makeTab('anapausis://newtab', true, ws.id, false);
     persist();
     return state(true);
   }
@@ -272,7 +272,7 @@
     workspaces = workspaces.filter(w => w.id !== id);
     tabs.forEach(t => { if (t.workspace === id) t.workspace = 'general'; });
     if (settings.activeWorkspace === id) settings.activeWorkspace = 'general';
-    if (!tabs.some(t => t.workspace === 'general')) makeTab('selah://newtab', true, 'general', false);
+    if (!tabs.some(t => t.workspace === 'general')) makeTab('anapausis://newtab', true, 'general', false);
     else if (!tabs.some(t => t.id === activeId && t.workspace === 'general')) activeId = tabs.find(t => t.workspace === 'general').id;
     persist();
     return state(true);
@@ -304,7 +304,7 @@
     const hit = G.classify(url, settings);
     if (hit) {
       t.previousUrl = t.url;
-      t.type = 'internal'; t.url = 'selah://blocked'; t.title = 'Held back';
+      t.type = 'internal'; t.url = 'anapausis://blocked'; t.title = 'Held back';
       const pick = D.pickForTheme('temptation', url);
       t.blockedInfo = { url, host: hit.host, category: hit.category, label: hit.label, blurb: hit.blurb, matchedIn: hit.matchedIn || 'domain', searchQuery: hit.searchQuery || '', verse: pick.verse, advice: pick.advice };
       t.errorInfo = null;
@@ -332,9 +332,9 @@
   function navAction(action) {
     const t = tabs.find(x => x.id === activeId);
     if (!t) return state(true);
-    if (action === 'home') return navigate(settings.homepage || 'selah://newtab');
+    if (action === 'home') return navigate(settings.homepage || 'anapausis://newtab');
     if (action === 'reader') {
-      if (t.url === 'selah://reader' && t.previousUrl) return navigate(t.previousUrl, t.id);
+      if (t.url === 'anapausis://reader' && t.previousUrl) return navigate(t.previousUrl, t.id);
       if (t.type !== 'web') { emit('toast', { text: 'Reader view is available on web pages' }); return state(true); }
       if (typeof fetch === 'function') {
         fetch('/api/browse?url=' + encodeURIComponent(t.url)).then(r => r.json()).then(data => {
@@ -343,7 +343,7 @@
           }
           t.previousUrl = t.url;
           t.readerData = data;
-          t.type = 'internal'; t.url = 'selah://reader'; t.title = 'Reader view';
+          t.type = 'internal'; t.url = 'anapausis://reader'; t.title = 'Reader view';
           emit('state', state(true));
         }).catch(() => emit('toast', { text: 'Could not create Reader view' }));
       }
@@ -354,20 +354,20 @@
       return state(true);
     }
     if (action === 'back') {
-      if (t.url === 'selah://reader' && t.hist[t.histIndex]) {
+      if (t.url === 'anapausis://reader' && t.hist[t.histIndex]) {
         /* Reader is an overlay on the current entry, not a history entry. */
         applyHistEntry(t, t.hist[t.histIndex]);
         return state(true);
       }
-      if (t.url === 'selah://blocked' && t.hist[t.histIndex]) {
+      if (t.url === 'anapausis://blocked' && t.hist[t.histIndex]) {
         applyHistEntry(t, t.hist[t.histIndex]);
         return state(true);
       }
       if (t.histIndex > 0) {
         t.histIndex--;
         applyHistEntry(t, t.hist[t.histIndex]);
-      } else if (t.url !== 'selah://newtab') {
-        return navigate('selah://newtab', t.id);
+      } else if (t.url !== 'anapausis://newtab') {
+        return navigate('anapausis://newtab', t.id);
       }
     } else if (action === 'forward' && t.histIndex < t.hist.length - 1) {
       t.histIndex++;
@@ -394,7 +394,7 @@
 
   function shortcut(name) {
     switch (name) {
-      case 'new-tab': return createTab('selah://newtab', true);
+      case 'new-tab': return createTab('anapausis://newtab', true);
       case 'close-tab': return activeId ? closeTab(activeId) : state(true);
       case 'restore-tab': {
         const last = closed.pop();
@@ -410,7 +410,7 @@
       }
       case 'back': return navAction('back');
       case 'forward': return navAction('forward');
-      case 'today': return createTab('selah://today', true);
+      case 'today': return createTab('anapausis://today', true);
       case 'toggle-bookmarks-bar':
         settings.showBookmarksBar = !settings.showBookmarksBar;
         persist();
@@ -433,7 +433,7 @@
     switch (action) {
       case 'bootstrap': return state(true);
       case 'state': return state(false);
-      case 'tab:new': return createTab(payload.url || 'selah://newtab', payload.activate !== false, payload);
+      case 'tab:new': return createTab(payload.url || 'anapausis://newtab', payload.activate !== false, payload);
       case 'tab:close': return closeTab(payload.id);
       case 'tab:activate': {
         const t = tabs.find(x => x.id === payload.id);
@@ -465,7 +465,7 @@
           settings.activeWorkspace = active.workspace || 'general';
         } else {
           settings.activeWorkspace = 'general';
-          makeTab('selah://newtab', true, 'general', false);
+          makeTab('anapausis://newtab', true, 'general', false);
         }
         persist();
         emit('toast', { text: 'Private tabs closed. Private session state cleared.', kind: 'success' });
@@ -477,7 +477,7 @@
         settings.activeWorkspace = ws;
         const matching = tabs.filter(t => (t.workspace || 'general') === ws);
         if (matching.length) activeId = matching[matching.length - 1].id;
-        else makeTab('selah://newtab', true, ws, false);
+        else makeTab('anapausis://newtab', true, ws, false);
         persist();
         return state(true);
       }
@@ -739,7 +739,7 @@
     }
   }
 
-  makeTab(settings.firstRunDone ? 'selah://newtab' : 'selah://welcome', true, settings.activeWorkspace || 'general');
+  makeTab(settings.firstRunDone ? 'anapausis://newtab' : 'anapausis://welcome', true, settings.activeWorkspace || 'general');
 
   window.selah = {
     isElectron: false,

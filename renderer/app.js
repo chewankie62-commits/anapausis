@@ -555,7 +555,7 @@
     if (s.showNewsOnStart && !newsItems.length && !newsLoading) refreshNews(false);
   }
 
-  /* ── 2. FULL NEWS FEED (selah://news) ──────────────────────────── */
+  /* ── 2. FULL NEWS FEED (anapausis://news) ──────────────────────────── */
 
   function newsCardHtml(item) {
     return '<article class="news-card' + (item.featured ? ' featured' : '') + '" data-news-open="' + esc(item.id) + '" style="cursor:pointer">' +
@@ -606,7 +606,7 @@
       '</div>';
   }
 
-  /* ── 3. EXTENSIONS MANAGER (selah://extensions) ────────────────── */
+  /* ── 3. EXTENSIONS MANAGER (anapausis://extensions) ────────────────── */
 
   function extGridHtml() {
     const all = S.extensions || [];
@@ -670,7 +670,7 @@
       '</div>';
   }
 
-  /* ── 4. DAILY COUNSEL (selah://today) ──────────────────────────── */
+  /* ── 4. DAILY COUNSEL (anapausis://today) ──────────────────────────── */
 
   function weeklyInsight() {
   const stats = S.stats || {};
@@ -763,7 +763,7 @@ function renderTodayPage() {
       '</div>';
   }
 
-  /* ── SELAH COUNSEL (selah://counsel) — private, on-device advisor ── */
+  /* ── SELAH COUNSEL (anapausis://counsel) — private, on-device advisor ── */
 
   function counselPrefill(t) {
     const info = t && t.blockedInfo;
@@ -817,7 +817,7 @@ function renderTodayPage() {
   function counselMode() {
     const s = S.settings || {};
     if (s.faithMode === 'off' && !s.aiEnabled) return 'none';
-    return (s.aiEnabled && s.aiApiKey && s.aiBaseUrl) ? 'cloud' : 'ondevice';
+    return (s.aiEnabled && (s.aiHasKey || s.aiApiKey) && s.aiBaseUrl) ? 'cloud' : 'ondevice';
   }
 
   function renderCounselPage(t) {
@@ -975,7 +975,7 @@ function renderTodayPage() {
 
   function askMode() {
     const s = S.settings || {};
-    return (s.aiEnabled && s.aiApiKey && s.aiBaseUrl) ? 'cloud' : 'ondevice';
+    return (s.aiEnabled && (s.aiHasKey || s.aiApiKey) && s.aiBaseUrl) ? 'cloud' : 'ondevice';
   }
 
   function askOpener() {
@@ -1009,13 +1009,13 @@ function renderTodayPage() {
         askThread.map(askBubbleHtml).join('') +
       '</div>' +
       '<form id="ask-form" class="ask-compose">' +
-        '<textarea id="ask-input" class="text-input" rows="2" placeholder="Ask anything — any language" aria-label="Ask Anapausis"></textarea>' +
+        '<textarea id="ask-input" class="text-input" rows="2" maxlength="4000" placeholder="Ask anything — any language (up to 4,000 characters)" aria-label="Ask Anapausis"></textarea>' +
         '<div class="btn-row" style="margin-top:8px">' +
           '<button type="submit" class="pill-btn sm">Send</button>' +
           '<button type="button" class="pill-btn glass sm" data-act="ask-quote-page">' + ico('i-copy') + ' Quote page selection</button>' +
         '</div>' +
         '<div class="ask-foot">' + (mode === 'cloud'
-          ? ico('i-external') + ' Cloud: your key, direct to your provider, never stored'
+          ? ico('i-external') + ' Cloud: ' + esc((S.settings || {}).aiModel || 'your model') + ' via your provider · your key · not stored'
           : ico('i-lock') + ' On-device: never leaves this browser') + '</div>' +
       '</form>';
     const threadEl = $('ask-thread');
@@ -1173,7 +1173,7 @@ function renderTodayPage() {
       '</div></div>';
   }
 
-  /* ── 4c. Guard held back page (selah://blocked) ─────────────────── */
+  /* ── 4c. Guard held back page (anapausis://blocked) ─────────────────── */
 
   function renderBlockedPage(t) {
     const info = (t && t.blockedInfo) || {};
@@ -1210,7 +1210,7 @@ function renderTodayPage() {
       '</div>';
   }
 
-  /* ── 6. FULL SETTINGS PAGE (selah://settings) ──────────────────── */
+  /* ── 6. FULL SETTINGS PAGE (anapausis://settings) ──────────────────── */
 
   function renderSettingsPage() {
     const s = S.settings || {};
@@ -1244,17 +1244,31 @@ function renderTodayPage() {
         toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Anapausis wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
       '</div>';
     } else if (settingsCat === 'ai') {
+      const provs = (window.SelahAI && window.SelahAI.PROVIDERS) || [];
+      const providerOptions = provs.map(p => '<option value="' + esc(p.id) + '"' +
+        ((s.aiProvider || 'nvidia') === p.id ? ' selected' : '') + '>' + esc(p.label) + '</option>').join('');
+      const chosen = provs.find(p => p.id === (s.aiProvider || 'nvidia')) || provs[0];
+      const modelOptions = (chosen && chosen.models ? chosen.models : [])
+        .map(m => '<option value="' + esc(m) + '"' + ((s.aiModel || '') === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
       body = '<div class="glass-card settings-card"><h2>Counsel AI (optional)</h2>' +
-        '<p style="color:var(--ink-2);font-size:13.5px;line-height:1.65">The offline counselor needs none of this. Cloud mode adds a normal AI to Counsel using <strong>your own provider key</strong>: your words travel directly from this device to the endpoint you configure — Anapausis runs no server and stores nothing. Any OpenAI-compatible endpoint works (OpenAI, DeepSeek, Groq, OpenRouter, or a local LM Studio / Ollama server). Crisis wording always gets the urgent-help screen instead of the AI.</p>' +
-        toggleField('aiEnabled', 'Enable cloud AI for Counsel', 'Off by default. When on and a key is set, Counsel sends the last few messages to your chosen provider. Nothing else in Anapausis uses it.', s.aiEnabled === true) +
+        '<p style="color:var(--ink-2);font-size:13.5px;line-height:1.65">The offline counselor needs none of this. Cloud mode adds a normal AI to Counsel and the Ask panel using <strong>your own provider key</strong>: your words travel directly from this device to the endpoint you configure — Anapausis runs no server and stores nothing. The key is stored <strong>encrypted</strong> in this browser\u2019s profile, is never shown again after saving, and is never included in any error message or log. Crisis wording always gets the urgent-help screen instead of the AI, and cloud calls are capped at 30 an hour so a stuck loop can\u2019t drain your credits.</p>' +
+        toggleField('aiEnabled', 'Enable cloud AI for Counsel', 'Off by default. When on and a key is set, Counsel and Ask send the last few messages to your chosen provider. Nothing else in Anapausis uses it.', s.aiEnabled === true) +
         '<div class="btn-row" style="margin-top:8px">' +
+          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Provider</label>' +
+          '<select class="engine-select" data-setting="aiProvider" style="width:100%">' + providerOptions + '</select></div>' +
           '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API base URL (OpenAI-compatible)</label>' +
-          '<input class="text-input" style="width:100%" data-setting="aiBaseUrl" value="' + esc(s.aiBaseUrl || 'https://api.openai.com/v1') + '" spellcheck="false"></div>' +
-          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API key (stored on this device only)</label>' +
-          '<input class="text-input" style="width:100%" type="password" data-setting="aiApiKey" value="' + esc(s.aiApiKey || '') + '" spellcheck="false" autocomplete="off" placeholder="sk-…"></div>' +
+          '<input class="text-input" style="width:100%" data-setting="aiBaseUrl" value="' + esc(s.aiBaseUrl || (chosen ? chosen.baseUrl : 'https://integrate.api.nvidia.com/v1')) + '" spellcheck="false"></div>' +
         '</div>' +
-        '<div style="margin-top:10px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Model</label>' +
-          '<input class="text-input" style="width:280px" data-setting="aiModel" value="' + esc(s.aiModel || 'gpt-4o-mini') + '" spellcheck="false"></div>' +
+        '<div class="btn-row" style="margin-top:10px">' +
+          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Model</label>' +
+          '<input class="text-input" style="width:100%" data-setting="aiModel" list="ai-model-list" value="' + esc(s.aiModel || (chosen ? chosen.models[0] : 'meta/llama-3.1-8b-instruct')) + '" spellcheck="false">' +
+          '<datalist id="ai-model-list">' + modelOptions + '</datalist></div>' +
+          '<div style="flex:1;min-width:220px"><label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">API key (' + (s.aiHasKey ? 'saved — encrypted, hidden' : 'stored on this device only') + ')</label>' +
+          '<input class="text-input" style="width:100%" type="password" data-setting="aiApiKey" value="" spellcheck="false" autocomplete="new-password" placeholder="' + (s.aiHasKey ? '••••••••  (type a new key to replace)' : (chosen && chosen.keyHint ? chosen.keyHint : 'key…')) + '">' +
+          (s.aiHasKey ? '<button class="pill-btn ghost sm" data-act="ai-clear-key" style="margin-top:6px">Remove saved key</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<p style="color:var(--muted);font-size:11.5px;line-height:1.6;margin-top:12px">Free keys: <strong>build.nvidia.com</strong> hands out starter credits and hosts small multilingual models (choose NVIDIA NIM above). Model output is filtered for crisis wording and never rendered as HTML.</p>' +
       '</div>';
     } else {
       const stats = S.stats || {};
@@ -1310,7 +1324,8 @@ function renderTodayPage() {
           '<p style="color:var(--ink-2);line-height:1.7"><strong>Extensions:</strong> Electron supports only a documented subset of Chrome extension APIs. Anapausis can load unpacked extension folders after you review their declared permissions; it does not install packed CRX files or promise compatibility with the Chrome Web Store.</p>' +
           '<p style="color:var(--ink-2);line-height:1.7"><strong>Release status:</strong> This is a project preview, not a verified commercial publisher release. The bundled Authenticode signature uses a self-signed certificate and will not establish publisher trust in Windows.</p>' +
           '<p style="color:var(--ink-2);line-height:1.7"><strong>Scripture:</strong> King James Version \u2014 public domain in the US. In the UK, rights in the Authorized Version are vested in the Crown (administered by Cambridge University Press), whose policy permits non-commercial use of up to 500 verses with attribution; Anapausis quotes 182, each marked KJV. Legal documents ship with the app: <strong>LICENSE</strong>, <strong>EULA</strong>, <strong>TERMS</strong>, <strong>PRIVACY-POLICY</strong>, <strong>THIRD-PARTY-NOTICES</strong> (also readable at github.com/chewankie62-commits/anapausis).</p>' +
-          '<p style="color:var(--ink-2);line-height:1.7"><strong>Name:</strong> “Anapausis Browser” is a working title and has not been trademark-cleared. Do not treat this build as an official public product until the publisher identity, domain, and name are confirmed.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Credits:</strong> The Guard’s bundled filter (about 770,000 domains) is built at release time from StevenBlack/hosts (MIT), Phishing.Database (MIT), the CERT Polska Dangerous Websites Warning List, and NetAPI compromised domains (CC BY 4.0) — full notices in THIRD-PARTY-NOTICES. Optional cloud AI runs on the provider you choose with your own key — by default NVIDIA NIM (build.nvidia.com); Llama, Mistral and Qwen model licenses apply there. The pause mark, the name (Greek for “a ceasing, a rest”), and all interface artwork are original to this project.</p>' +
+          '<p style="color:var(--ink-2);line-height:1.7"><strong>Name:</strong> “Anapausis” was chosen after a trademark search found no conflicting software marks; the search is documented in the repository’s LEGAL-REVIEW.md.</p>' +
           updateLine +
           '<div class="btn-row" style="margin-top:18px">' +
             '<button class="pill-btn sm" data-act="open-settings">Open Settings</button>' +
@@ -1910,17 +1925,17 @@ function renderTodayPage() {
 
   /* ── Command palette (Ctrl+K): tabs + commands in one place ────── */
   const PALETTE_COMMANDS = [
-    { label: 'New tab', icon: 'i-plus', run: () => call('tab:new', { url: 'selah://newtab' }) },
-    { label: 'New private tab', icon: 'i-lock', run: () => call('tab:new', { url: 'selah://newtab', private: true }) },
+    { label: 'New tab', icon: 'i-plus', run: () => call('tab:new', { url: 'anapausis://newtab' }) },
+    { label: 'New private tab', icon: 'i-lock', run: () => call('tab:new', { url: 'anapausis://newtab', private: true }) },
     { label: 'Close current tab', icon: 'i-close', run: () => call('tab:close', { id: (activeTab() || {}).id }) },
-    { label: 'Open Start Page', icon: 'i-grid', run: () => openInternal('selah://newtab') },
-    { label: 'Open Counsel', icon: 'i-leaf', run: () => openInternal('selah://counsel') },
+    { label: 'Open Start Page', icon: 'i-grid', run: () => openInternal('anapausis://newtab') },
+    { label: 'Open Counsel', icon: 'i-leaf', run: () => openInternal('anapausis://counsel') },
     { label: 'Ask Anapausis AI', icon: 'i-ask', run: () => openPanel('ask') },
-    { label: 'Open Daily Scripture', icon: 'i-verse', run: () => openInternal('selah://today') },
-    { label: 'Open News feed', icon: 'i-news', run: () => openInternal('selah://news') },
-    { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('selah://pdf') },
-    { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('selah://memorize') },
-    { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('selah://settings') },
+    { label: 'Open Daily Scripture', icon: 'i-verse', run: () => openInternal('anapausis://today') },
+    { label: 'Open News feed', icon: 'i-news', run: () => openInternal('anapausis://news') },
+    { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('anapausis://pdf') },
+    { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('anapausis://memorize') },
+    { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('anapausis://settings') },
     { label: 'Take a break', icon: 'i-break', run: () => toggleRailPopover('break') },
     { label: 'Toggle Pure Web Guard', icon: 'i-shield', run: () => call('settings:set', { patch: { guardEnabled: !((S.settings || {}).guardEnabled !== false) } }) },
     { label: 'Check for updates', icon: 'i-reload', run: () => { call('update:check', {}); showToast('Checking GitHub releases…'); } },
@@ -2144,7 +2159,7 @@ function renderTodayPage() {
     if ((S.settings || {}).faithMode !== 'off' && isExtOn('scripture-lens') && low.length >= 3) {
       const match = D.VERSES.find(v => v.ref.toLowerCase().includes(low) || v.theme === low || v.text.toLowerCase().includes(low));
       if (match) {
-        out.unshift({ label: match.ref + ': “' + match.text.slice(0, 76) + (match.text.length > 76 ? '…”' : '”'), sub: 'Scripture Lens · KJV', icon: 'i-verse', value: 'selah://today' });
+        out.unshift({ label: match.ref + ': “' + match.text.slice(0, 76) + (match.text.length > 76 ? '…”' : '”'), sub: 'Scripture Lens · KJV', icon: 'i-verse', value: 'anapausis://today' });
       }
     }
     if (!/^https?:\/\//i.test(query) && !/^[^\s]+\.[a-z]{2,}/i.test(query)) {
@@ -2211,10 +2226,10 @@ function renderTodayPage() {
       case 'find': openFind(); break;
       case 'history': openPanel('history'); break;
       case 'downloads': openPanel('downloads'); break;
-      case 'settings': call('tab:new', { url: 'selah://settings', activate: true }); break;
-      case 'clear-data': settingsCat = 'data'; call('tab:new', { url: 'selah://settings', activate: true }); break;
+      case 'settings': call('tab:new', { url: 'anapausis://settings', activate: true }); break;
+      case 'clear-data': settingsCat = 'data'; call('tab:new', { url: 'anapausis://settings', activate: true }); break;
       case 'bookmarks-panel': openPanel('bookmarks'); break;
-      case 'today': call('tab:new', { url: 'selah://today', activate: true }); break;
+      case 'today': call('tab:new', { url: 'anapausis://today', activate: true }); break;
       case 'toggle-bookmarks-bar': call('settings:set', { patch: { showBookmarksBar: !(S.settings || {}).showBookmarksBar } }); break;
       default: break;
     }
@@ -2313,12 +2328,12 @@ function renderTodayPage() {
         if (r === 'expand') {
           call('settings:set', { patch: { railExpanded: !((S.settings || {}).railExpanded) } });
         }
-        else if (r === 'home') openInternal('selah://newtab');
-        else if (r === 'news') openInternal('selah://news');
-        else if (r === 'today') openInternal('selah://today');
-        else if (r === 'counsel') openInternal('selah://counsel');
+        else if (r === 'home') openInternal('anapausis://newtab');
+        else if (r === 'news') openInternal('anapausis://news');
+        else if (r === 'today') openInternal('anapausis://today');
+        else if (r === 'counsel') openInternal('anapausis://counsel');
         else if (r === 'ask') { if (panelOpen === 'ask') closePanel(); else openPanel('ask'); }
-        else if (r === 'extensions') openInternal('selah://extensions');
+        else if (r === 'extensions') openInternal('anapausis://extensions');
         else if (r === 'bookmarks' || r === 'history' || r === 'downloads' || r === 'customize') {
           if (panelOpen === r) closePanel(); else openPanel(r);
         } else if (r === 'break' || r === 'boosts' || r === 'guard') {
@@ -2332,15 +2347,15 @@ function renderTodayPage() {
         const m = menuIt.dataset.menu;
         menuOpen = false; renderMenu();
         if (m === 'palette') openTabSearch();
-        else if (m === 'newtab') call('tab:new', { url: 'selah://newtab' });
+        else if (m === 'newtab') call('tab:new', { url: 'anapausis://newtab' });
         else if (m === 'tab-search') openTabSearch();
-        else if (m === 'private-tab') call('tab:new', { url: 'selah://newtab', private: true });
-        else if (m === 'news') call('tab:new', { url: 'selah://news' });
-        else if (m === 'today') call('tab:new', { url: 'selah://today' });
-        else if (m === 'counsel') call('tab:new', { url: 'selah://counsel' });
-        else if (m === 'extensions') call('tab:new', { url: 'selah://extensions' });
-        else if (m === 'settings') call('tab:new', { url: 'selah://settings' });
-        else if (m === 'about') call('tab:new', { url: 'selah://about' });
+        else if (m === 'private-tab') call('tab:new', { url: 'anapausis://newtab', private: true });
+        else if (m === 'news') call('tab:new', { url: 'anapausis://news' });
+        else if (m === 'today') call('tab:new', { url: 'anapausis://today' });
+        else if (m === 'counsel') call('tab:new', { url: 'anapausis://counsel' });
+        else if (m === 'extensions') call('tab:new', { url: 'anapausis://extensions' });
+        else if (m === 'settings') call('tab:new', { url: 'anapausis://settings' });
+        else if (m === 'about') call('tab:new', { url: 'anapausis://about' });
         else if (m === 'break' || m === 'boosts') toggleRailPopover(m);
         else if (m === 'bookmarks' || m === 'history' || m === 'downloads' || m === 'customize') openPanel(m);
         else if (m === 'find') openFind();
@@ -2454,8 +2469,8 @@ function renderTodayPage() {
         const a = actEl.dataset.act;
         if (a === 'welcome-next') { welcomeStep = Math.min(2, welcomeStep + 1); renderWelcomePage(); }
         else if (a === 'welcome-back') { welcomeStep = Math.max(0, welcomeStep - 1); renderWelcomePage(); }
-        else if (a === 'welcome-finish' || a === 'welcome-skip') { call('settings:set', { patch: { firstRunDone: true } }); call('nav:go', { input: 'selah://newtab' }); }
-        else if (a === 'replay-firstrun') { welcomeStep = 0; call('settings:set', { patch: { firstRunDone: false } }); call('nav:go', { input: 'selah://welcome' }); }
+        else if (a === 'welcome-finish' || a === 'welcome-skip') { call('settings:set', { patch: { firstRunDone: true } }); call('nav:go', { input: 'anapausis://newtab' }); }
+        else if (a === 'replay-firstrun') { welcomeStep = 0; call('settings:set', { patch: { firstRunDone: false } }); call('nav:go', { input: 'anapausis://welcome' }); }
         else if (a === 'update-check') {
           showToast(api.isElectron ? 'Checking GitHub releases…' : 'Update checks run in the installed app');
           if (api.isElectron) {
@@ -2483,14 +2498,19 @@ function renderTodayPage() {
         }
         else if (a === 'scroll-news') { const d = $('start-discover'); if (d) d.scrollIntoView({ behavior: 'smooth' }); }
         else if (a === 'refresh-news') refreshNews(true);
-        else if (a === 'open-news') openInternal('selah://news');
-        else if (a === 'open-today') openInternal('selah://today');
-        else if (a === 'open-counsel') openInternal('selah://counsel');
+        else if (a === 'open-news') openInternal('anapausis://news');
+        else if (a === 'open-today') openInternal('anapausis://today');
+        else if (a === 'open-counsel') openInternal('anapausis://counsel');
         else if (a === 'counsel-again') {
           const last = counselThread.filter(m => m.who === 'you').pop();
           sendCounsel(last ? last.text + ' tell me another way' : 'temptation');
         }
-        else if (a === 'counsel-today') openInternal('selah://today');
+        else if (a === 'counsel-today') openInternal('anapausis://today');
+        else if (a === 'ai-clear-key') {
+          call('settings:set', { patch: { aiApiKey: '' } });
+          showToast('Saved key removed', 'info');
+          renderViewport();
+        }
         else if (a === 'ask-quote-page') {
           const sel = await call('page:get-selection', {});
           if (sel && sel.text) {
@@ -2500,11 +2520,11 @@ function renderTodayPage() {
             showToast('Select some text on the page first', 'info');
           }
         }
-        else if (a === 'open-extensions') { closePanel(); call('tab:new', { url: 'selah://extensions' }); }
-        else if (a === 'open-settings') { closePanel(); call('tab:new', { url: 'selah://settings' }); }
-        else if (a === 'open-settings-guard') { railPopover = null; renderRailPopover(); settingsCat = 'guard'; call('tab:new', { url: 'selah://settings' }); }
-        else if (a === 'open-about') call('tab:new', { url: 'selah://about' });
-        else if (a === 'open-newtab') openInternal('selah://newtab');
+        else if (a === 'open-extensions') { closePanel(); call('tab:new', { url: 'anapausis://extensions' }); }
+        else if (a === 'open-settings') { closePanel(); call('tab:new', { url: 'anapausis://settings' }); }
+        else if (a === 'open-settings-guard') { railPopover = null; renderRailPopover(); settingsCat = 'guard'; call('tab:new', { url: 'anapausis://settings' }); }
+        else if (a === 'open-about') call('tab:new', { url: 'anapausis://about' });
+        else if (a === 'open-newtab') openInternal('anapausis://newtab');
         else if (a === 'open-external-tab') { const t = activeTab(); if (t) call('link:external', { url: t.url }); }
         else if (a === 'load-unpacked') call('extension:loadUnpacked');
         else if (a === 'sound-stop') Sound.stop();
@@ -2615,11 +2635,16 @@ function renderTodayPage() {
           call('settings:set', { patch: { disabledCategories: next } });
           return;
         }
+        /* The key field is write-only: its value goes to the main process
+         * (which encrypts it) and the field is blanked immediately — the
+         * renderer never holds or re-displays the key. */
         const patch = {};
         if (el.type === 'checkbox') patch[key] = el.checked;
         else if (key === 'breakIntervalMinutes' || key === 'focusMinutes') patch[key] = Number(el.value);
         else patch[key] = el.value;
+        if (key === 'aiApiKey' && el.value) el.value = '';
         call('settings:set', { patch });
+        if (key === 'aiProvider') renderViewport();
       }
     });
 
@@ -2651,8 +2676,8 @@ function renderTodayPage() {
     });
 
     /* Top chrome controls */
-    $('brand').addEventListener('click', () => openInternal('selah://newtab'));
-    $('newtab-btn').addEventListener('click', () => call('tab:new', { url: 'selah://newtab' }));
+    $('brand').addEventListener('click', () => openInternal('anapausis://newtab'));
+    $('newtab-btn').addEventListener('click', () => call('tab:new', { url: 'anapausis://newtab' }));
     $('btn-tab-search').addEventListener('click', openTabSearch);
     $('nav-back').addEventListener('click', () => call('nav:action', { action: 'back' }));
     $('nav-forward').addEventListener('click', () => call('nav:action', { action: 'forward' }));
@@ -2697,7 +2722,7 @@ function renderTodayPage() {
       document.querySelectorAll('.tab.dragging,.tab.drop-target').forEach(el => el.classList.remove('dragging', 'drop-target'));
     });
     $('tabstrip').addEventListener('dblclick', (e) => {
-      if (!e.target.closest('.tab')) call('tab:new', { url: 'selah://newtab' });
+      if (!e.target.closest('.tab')) call('tab:new', { url: 'anapausis://newtab' });
     });
       $('tabstrip').addEventListener('contextmenu', (e) => {
         const tab = e.target.closest('.tab');
@@ -2826,26 +2851,26 @@ function renderTodayPage() {
         if (k === 'k' && e.shiftKey) { e.preventDefault(); toggleRailPopover('break'); }
         else if (k === 'k') { e.preventDefault(); openTabSearch(); }
         else if (k === 'l') { e.preventDefault(); handleShortcut('focus-address'); }
-        else if (k === 'n' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'selah://newtab', private: true }); }
-        else if (k === 'n') { e.preventDefault(); call('tab:new', { url: 'selah://newtab' }); }
-        else if (k === 'n' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'selah://newtab', private: true }); }
-        else if (k === 'n') { e.preventDefault(); call('tab:new', { url: 'selah://newtab' }); }
+        else if (k === 'n' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'anapausis://newtab', private: true }); }
+        else if (k === 'n') { e.preventDefault(); call('tab:new', { url: 'anapausis://newtab' }); }
+        else if (k === 'n' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'anapausis://newtab', private: true }); }
+        else if (k === 'n') { e.preventDefault(); call('tab:new', { url: 'anapausis://newtab' }); }
         else if (k === 't' && e.shiftKey) { e.preventDefault(); call('tab:restore'); }
         else if (k === 'a' && e.shiftKey) { e.preventDefault(); openTabSearch(); }
-        else if (k === 't') { e.preventDefault(); call('tab:new', { url: 'selah://newtab' }); }
+        else if (k === 't') { e.preventDefault(); call('tab:new', { url: 'anapausis://newtab' }); }
         else if (k === 'w') { e.preventDefault(); const t = activeTab(); if (t) call('tab:close', { id: t.id }); }
         else if (k === 'r') { e.preventDefault(); call('nav:action', { action: 'reload' }); }
         else if (k === 'f') { e.preventDefault(); openFind(); }
         else if (k === 'h') { e.preventDefault(); openPanel('history'); }
         else if (k === 'j') { e.preventDefault(); openPanel('downloads'); }
-        else if (k === ',') { e.preventDefault(); call('tab:new', { url: 'selah://settings' }); }
+        else if (k === ',') { e.preventDefault(); call('tab:new', { url: 'anapausis://settings' }); }
         else if (k === 'b' && e.shiftKey) { e.preventDefault(); openPanel('bookmarks'); }
         else if (k === 'b') { e.preventDefault(); call('settings:set', { patch: { showBookmarksBar: !(S.settings || {}).showBookmarksBar } }); }
         else if (k === 'd') { e.preventDefault(); const t = activeTab(); if (t && t.type === 'web') call('bookmark:add', { title: t.title, url: t.url }); }
         else if (k === 'p' && e.shiftKey) { e.preventDefault(); toggleRailPopover('break'); }
         else if (k === 'p') { e.preventDefault(); call('nav:action', { action: 'print' }); }
         else if (k === 's') { e.preventDefault(); call('nav:action', { action: 'save' }); }
-        else if (k === 'e' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'selah://today' }); }
+        else if (k === 'e' && e.shiftKey) { e.preventDefault(); call('tab:new', { url: 'anapausis://today' }); }
         else if (k === '=' || k === '+') { e.preventDefault(); call('zoom', { direction: 'in' }); }
         else if (k === '-') { e.preventDefault(); call('zoom', { direction: 'out' }); }
         else if (k === '0') { e.preventDefault(); call('zoom', { direction: 'reset' }); }

@@ -472,7 +472,10 @@
       return { url: b.build(bang[2].trim()), kind: 'bang', label: b.label };
     }
 
-    if (/^(https?|selah):\/\//i.test(input)) {
+    /* Internal pages: anapausis:// is canonical; selah:// is accepted for
+     * bookmarks saved by pre-rename versions. Both are app-internal and
+     * never reach the network stack. */
+    if (/^(https?|anapausis|selah):\/\//i.test(input)) {
       return { url: input, kind: 'url' };
     }
 

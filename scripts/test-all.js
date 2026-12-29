@@ -281,7 +281,7 @@ function httpStatus(url) {
   ok('rename workspace persists', renamed.workspaces.some(w => w.id === familyWs.id && w.name === 'Home'));
   const deleted = await api.invoke('workspace:delete', { id: familyWs.id });
   ok('delete workspace preserves its tabs by moving them to Main', !deleted.workspaces.some(w => w.id === familyWs.id));
-  const privateTabState = await api.invoke('tab:new', { url: 'selah://newtab', private: true });
+  const privateTabState = await api.invoke('tab:new', { url: 'anapausis://newtab', private: true });
   const beforePrivateHistory = privateTabState.history.length;
   const privateTab = privateTabState.tabs.find(t => t.id === privateTabState.activeId);
   const privateVisited = await api.invoke('nav:go', { input: 'https://example.org/private-check' });

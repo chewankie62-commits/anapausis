@@ -120,7 +120,9 @@ function tabById(id) {
 }
 
 function isInternal(url) {
-  return /^selah:\/\//i.test(String(url || ''));
+  /* anapausis:// is canonical; selah:// still opens for bookmarks saved
+   * by pre-rename versions (2.2.x). */
+  return /^(selah|anapausis):\/\//i.test(String(url || ''));
 }
 
 function internalName(url) {
@@ -164,10 +166,19 @@ function publicTab(t) {
 }
 
 function statePayload(full) {
+  const s = store.settings();
+  /* Secrets never leave the main process: the API key is stored encrypted
+   * (safeStorage) and the renderer only learns WHETHER a key exists, never
+   * the key itself — not masked, not truncated, not at all. */
+  const settings = Object.assign({}, s);
+  const hasKey = Boolean(s.aiKeyEnc);
+  delete settings.aiKeyEnc;
+  delete settings.aiApiKey;
+  settings.aiHasKey = hasKey;
   const payload = {
     tabs: tabs.map(publicTab),
     activeId,
-    settings: store.settings(),
+    settings,
     stats: Object.assign({}, store.get('stats')),
     focus: focusState(),
     trackerBlocked,
@@ -304,7 +315,7 @@ function fetchUrlText(url, timeoutMs, depth) {
       finish(reject, new Error('timeout'));
     }, (timeoutMs || 5500) + 1000);
     if ((depth || 0) > 4) return finish(reject, new Error('Too many redirects'));
-    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 SelahBrowser/2.0' } }, (res) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 AnapausisBrowser/2.2' } }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.resume();
         return fetchUrlText(res.headers.location, timeoutMs, (depth || 0) + 1).then(v => finish(resolve, v), e => finish(reject, e));
@@ -408,13 +419,36 @@ async function fetchLiveNews(force) {
 /* optional cloud AI (bring your own key — direct to the provider)      */
 /* ------------------------------------------------------------------ */
 
+/* Cloud calls per hour — a runaway loop must not drain the user's
+ * provider credits. The counter resets on the hour. */
+let aiCalls = [];
+function aiCallAllowed() {
+  const now = Date.now();
+  aiCalls = aiCalls.filter(t => now - t < 3600000);
+  return aiCalls.length < 30;
+}
+
+function resolveAiKey(settings) {
+  /* The stored form is safeStorage-encrypted base64. Legacy plaintext keys
+   * are migrated on boot (see migrateAiKey below) and never read raw here. */
+  if (!settings.aiKeyEnc) return null;
+  try {
+    if (!safeStorage.isEncryptionAvailable()) return null;
+    const buf = safeStorage.decryptString(Buffer.from(settings.aiKeyEnc, 'base64'));
+    return buf && buf.length ? buf : null;
+  } catch (e) { return null; }
+}
+
 async function aiChat(payload) {
   const settings = store.settings();
-  if (!settings.aiEnabled || !selahAI.isConfigured(settings)) {
-    return { error: 'disabled' };
-  }
-  const req = selahAI.buildChatRequest(payload.messages || [], settings);
+  if (!settings.aiEnabled) return { error: 'disabled' };
+  if (!aiCallAllowed()) return { error: 'rate-limited' };
+  const key = resolveAiKey(settings);
+  const probeSettings = Object.assign({}, settings, { aiApiKey: key || '' });
+  if (!selahAI.isConfigured(probeSettings)) return { error: 'disabled' };
+  const req = selahAI.buildChatRequest(payload.messages || [], probeSettings);
   if (req.error) return { error: req.error };
+  aiCalls.push(Date.now());
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 30000);
@@ -475,7 +509,7 @@ async function checkForUpdates(manual) {
     const timer = setTimeout(() => ctrl.abort(), 8000);
     const res = await net.fetch(UPDATE_CHECK_URL, {
       session: ses,
-      headers: { 'User-Agent': 'Mozilla/5.0 SelahBrowser/2.0', 'Accept': 'application/vnd.github+json' },
+      headers: { 'User-Agent': 'Mozilla/5.0 AnapausisBrowser/2.2', 'Accept': 'application/vnd.github+json' },
       signal: ctrl.signal
     });
     clearTimeout(timer);
@@ -596,7 +630,7 @@ function showBlocked(t, url, hit) {
   t.previousUrl = (t.type === 'web' && t.url && !isInternal(t.url) && t.url !== url) ? t.url : null;
   destroyView(t);
   t.type = 'internal';
-  t.url = 'selah://blocked';
+  t.url = 'anapausis://blocked';
   t.title = 'Held back';
   t.favicon = null;
   t.loading = false;
@@ -630,12 +664,12 @@ function checkUrl(t, url) {
     t.previousUrl = (t.type === 'web' && t.url && !isInternal(t.url) && t.url !== url) ? t.url : null;
     destroyView(t);
     t.type = 'internal';
-    t.url = 'selah://error';
+    t.url = 'anapausis://error';
     t.title = 'Address blocked';
     t.loading = false;
     t.blockedInfo = null;
     t.errorInfo = {
-      code: 'SELAH_SCHEME_BLOCKED',
+      code: 'ANAPAUSIS_SCHEME_BLOCKED',
       description: 'Anapausis does not open “' + guard.schemeOf(url) + '” addresses for safety. Only web (http/https) addresses can be loaded.',
       url
     };
@@ -738,7 +772,7 @@ function attachViewEvents(t) {
     const failedUrl = validatedURL || t.url;
     destroyView(t);
     t.type = 'internal';
-    t.url = 'selah://error';
+    t.url = 'anapausis://error';
     t.title = 'Could not load';
     t.loading = false;
     t.errorInfo = { code: errorCode, description: errorDescription, url: failedUrl };
@@ -753,7 +787,7 @@ function attachViewEvents(t) {
     console.warn('[Anapausis] renderer gone:', details.reason, details.exitCode);
     destroyView(t);
     t.type = 'internal';
-    t.url = 'selah://error';
+    t.url = 'anapausis://error';
     t.title = 'Page recovered';
     t.loading = false;
     t.errorInfo = {
@@ -889,8 +923,8 @@ function srsReview(state, verseRef, remembered) {
 function defaultStartUrl() {
   /* First run opens the three-step welcome instead of the plain start page. */
   const s = store.settings();
-  if (!s.firstRunDone) return 'selah://welcome';
-  return s.homepage || 'selah://newtab';
+  if (!s.firstRunDone) return 'anapausis://welcome';
+  return s.homepage || 'anapausis://newtab';
 }
 
 function createTab(rawUrl, activate, options) {
@@ -984,7 +1018,7 @@ function closeTab(id) {
     const next = wsTabs[wsTabs.length - 1] || tabs[Math.min(idx, tabs.length - 1)];
     activeId = next ? next.id : null;
   }
-  if (!wsTabs.length) createTab('selah://newtab', true, { workspace: ws });
+  if (!wsTabs.length) createTab('anapausis://newtab', true, { workspace: ws });
   refreshVisibleView();
   sendState();
 }
@@ -998,7 +1032,7 @@ function exitPrivateTabs() {
   let target = tabs.find(t => t.id === activeId) || tabs.find(t => t.workspace === (store.settings().activeWorkspace || 'general')) || tabs[tabs.length - 1];
   if (!target) {
     store.updateSettings({ activeWorkspace: 'general' });
-    target = createTab('selah://newtab', true, { workspace: 'general', private: false });
+    target = createTab('anapausis://newtab', true, { workspace: 'general', private: false });
   } else {
     activeId = target.id;
     store.updateSettings({ activeWorkspace: target.workspace || 'general' });
@@ -1058,7 +1092,7 @@ function switchWorkspace(wsId) {
   if (matching.length) {
     activeId = matching[matching.length - 1].id;
   } else {
-    createTab('selah://newtab', true, { workspace: wsId });
+    createTab('anapausis://newtab', true, { workspace: wsId });
     return;
   }
   refreshVisibleView();
@@ -1091,7 +1125,7 @@ function deleteWorkspace(id) {
     store.deleteWorkspace(id);
     for (const t of tabs) if (t.workspace === id) t.workspace = 'general';
     if (store.settings().activeWorkspace === id) store.updateSettings({ activeWorkspace: 'general' });
-    if (!tabs.some(t => t.workspace === 'general')) createTab('selah://newtab', true, { workspace: 'general' });
+    if (!tabs.some(t => t.workspace === 'general')) createTab('anapausis://newtab', true, { workspace: 'general' });
     else if (!tabs.some(t => t.id === activeId && t.workspace === 'general')) {
       const target = tabs.find(t => t.workspace === 'general');
       if (target) activeId = target.id;
@@ -1167,12 +1201,12 @@ function navigate(input, id) {
   if (parsed.kind === 'unsafe') {
     destroyView(t);
     t.type = 'internal';
-    t.url = 'selah://error';
+    t.url = 'anapausis://error';
     t.title = 'Address blocked';
     t.loading = false;
     t.blockedInfo = null;
     t.errorInfo = {
-      code: 'SELAH_SCHEME_BLOCKED',
+      code: 'ANAPAUSIS_SCHEME_BLOCKED',
       description: 'Anapausis does not open that kind of address for safety. Enter a web address (https://…) or a search instead.',
       url: String(input).slice(0, 200)
     };
@@ -1227,7 +1261,7 @@ function navAction(action, id) {
   if (t.type !== 'web' || !t.wc) {
     if (action === 'back') {
       if (t.previousUrl) navigate(t.previousUrl, t.id);
-      else navigate('selah://newtab', t.id);
+      else navigate('anapausis://newtab', t.id);
       return;
     }
     if (action === 'reload' || action === 'hard') {
@@ -1254,7 +1288,7 @@ function navAction(action, id) {
 
 async function toggleReader(t) {
   if (!t) return;
-  if (t.type === 'internal' && t.url === 'selah://reader') {
+  if (t.type === 'internal' && t.url === 'anapausis://reader') {
     if (t.previousUrl) navigate(t.previousUrl, t.id);
     return;
   }
@@ -1279,7 +1313,7 @@ async function toggleReader(t) {
     t.readerData = result;
     destroyView(t);
     t.type = 'internal';
-    t.url = 'selah://reader';
+    t.url = 'anapausis://reader';
     t.title = 'Reader view';
     t.loading = false;
     refreshVisibleView();
@@ -1436,8 +1470,8 @@ function shortcutName(input) {
 
 function handleShortcut(name) {
   switch (name) {
-    case 'new-tab': createTab('selah://newtab', true); break;
-    case 'private-tab': createTab('selah://newtab', true, { private: true }); break;
+    case 'new-tab': createTab('anapausis://newtab', true); break;
+    case 'private-tab': createTab('anapausis://newtab', true, { private: true }); break;
     case 'close-tab': if (activeId) closeTab(activeId); break;
     case 'restore-tab': restoreClosedTab(); break;
     case 'next-tab': cycleTab(1); break;
@@ -1514,7 +1548,7 @@ function restoreSession() {
     createTab(null, true, { workspace: 'general' });
   } else if (!store.settings().firstRunDone) {
     /* First run: open the welcome over the restored session's first tab. */
-    navigate('selah://welcome', active || tabs[0].id);
+    navigate('anapausis://welcome', active || tabs[0].id);
   } else {
     activeId = active || tabs[0].id;
     refreshVisibleView();
@@ -1576,7 +1610,7 @@ function setupSessionFor(targetSession) {
       if (owner) {
         destroyView(owner);
         owner.type = 'internal';
-        owner.url = 'selah://error';
+        owner.url = 'anapausis://error';
         owner.title = 'Connection blocked';
         owner.errorInfo = {
           code: 'SELAH_CERT_ERROR',
@@ -1734,7 +1768,7 @@ function registerIpc() {
     switch (action) {
       case 'bootstrap': return statePayload(true);
       case 'state': return statePayload(false);
-      case 'tab:new': createTab(payload.url || 'selah://newtab', payload.activate !== false, payload); return statePayload(false);
+      case 'tab:new': createTab(payload.url || 'anapausis://newtab', payload.activate !== false, payload); return statePayload(false);
       case 'tab:close': closeTab(payload.id); return statePayload(false);
       case 'tab:activate': activateTab(payload.id); return statePayload(false);
       case 'tab:restore': restoreClosedTab(); return statePayload(false);
@@ -2036,8 +2070,21 @@ function registerIpc() {
          * a compromised UI must not be able to rewrite the PIN hash or site
          * permissions through a settings patch. */
         const PROTECTED = ['guardPinHash', 'guardFailedAttempts', 'guardLockoutUntil',
-          'guardLocked', 'sitePermissions', 'focusUntil'];
+          'guardLocked', 'sitePermissions', 'focusUntil', 'aiKeyEnc'];
         for (const key of PROTECTED) delete patch[key];
+        /* The provider key is written encrypted (safeStorage) or not at all —
+         * a plaintext patch value is consumed here and never persisted raw. */
+        if ('aiApiKey' in patch) {
+          const incoming = String(patch.aiApiKey || '').trim();
+          if (!incoming) {
+            store.updateSettings({ aiKeyEnc: '' }); /* explicit clear */
+          } else if (safeStorage.isEncryptionAvailable()) {
+            store.updateSettings({ aiKeyEnc: safeStorage.encryptString(incoming).toString('base64') });
+          } else {
+            toast('Could not store the key encrypted — it was not saved.', 'error');
+          }
+          delete patch.aiApiKey;
+        }
         if (store.settings().guardLocked) {
           for (const k of ['guardEnabled','guardLevel','disabledCategories','customAllow','customBlock','allowBypass','blockTrackers']) {
             if (k in patch) {
@@ -2188,6 +2235,16 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     store = new Store();
     store.setSafeStorage(safeStorage);
+    /* Migrate a legacy plaintext provider key to encrypted storage, then
+     * erase the plaintext from settings.json forever. */
+    const legacyKey = String((store.get('settings') || {}).aiApiKey || '').trim();
+    if (legacyKey) {
+      if (safeStorage.isEncryptionAvailable()) {
+        store.updateSettings({ aiKeyEnc: safeStorage.encryptString(legacyKey).toString('base64'), aiApiKey: '' });
+      } else {
+        store.updateSettings({ aiApiKey: '' });
+      }
+    }
     downloads = store.get('downloads') || [];
     Menu.setApplicationMenu(null);
     await setupSession();

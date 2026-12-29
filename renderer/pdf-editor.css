@@ -1,4 +1,4 @@
-/* PDF editor chrome — page-level styles for selah://pdf */
+/* PDF editor chrome — page-level styles for anapausis://pdf */
 #page-pdf .pdf-shell { max-width: 980px; margin: 0 auto; padding: 24px 24px 80px 76px; }
 #page-pdf .pdf-toolbar {
   display: flex; gap: 8px; align-items: center; flex-wrap: wrap;

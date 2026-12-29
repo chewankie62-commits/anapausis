@@ -42,6 +42,13 @@ Fetched at build time by `scripts/fetch-blocklists.sh`, bundled locally, never f
 | CERT Polska (NASK) Dangerous Websites Warning List | Any use, including commercial, per cert.pl/en/warning-list | hole.cert.pl/domains/v2/domains.txt | Confirmed dangerous domains, maintained 24/7 (~130k) |
 | NetAPI compromised domains | CC BY 4.0 | netapi.com/api2/netapi-compromised-domains-short-hosts.txt | Confirmed phishing infrastructure (~130k) |
 
+## Cloud AI (optional, user-configured)
+
+| Component | Terms | Note |
+|---|---|---|
+| NVIDIA NIM hosted models (build.nvidia.com) | NVIDIA API Terms of Use; model licenses (Llama, Mistral, Qwen) apply per model card | Optional provider the user configures with their own key (default endpoint `integrate.api.nvidia.com/v1`). No Anapausis component is bundled; requests go device-to-NVIDIA only when the user enables cloud mode. Meta Llama is offered under the Llama Community License; Mistral and Qwen under their respective Apache 2.0 / model-card terms. |
+| OpenAI / Groq / OpenRouter / Ollama | Each provider's own terms | Optional alternative endpoints in the provider list. |
+
 ## Fonts / artwork
 
 All interface icons and the Anapausis pause-mark are original SVG drawn for this project (MIT, same as LICENSE).

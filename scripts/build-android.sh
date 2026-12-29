@@ -53,8 +53,8 @@ zip -qj unsigned.apk classes.dex
 cd "$ROOT"
 
 echo "[6/6] Signing APK..."
-if [ ! -f "$PROJ/selah-release.keystore" ]; then
-  keytool -genkeypair -keystore "$PROJ/selah-release.keystore" -alias selah \
+if [ ! -f "$PROJ/anapausis-release.keystore" ]; then
+  keytool -genkeypair -keystore "$PROJ/anapausis-release.keystore" -alias selah \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass selah-android-2026 -keypass selah-android-2026 \
     -dname "CN=Anapausis Browser Project, O=Anapausis Browser Project"
@@ -62,7 +62,7 @@ fi
 
 mkdir -p "$ROOT/dist"
 "$BT/apksigner" sign \
-  --ks "$PROJ/selah-release.keystore" \
+  --ks "$PROJ/anapausis-release.keystore" \
   --ks-key-alias selah \
   --ks-pass pass:selah-android-2026 \
   --out "$ROOT/dist/Anapausis-$VERSION.apk" \

@@ -48,7 +48,7 @@ const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1])
 for (const ref of refs) {
   ok(ref + ' exists', fs.existsSync(path.join(root, 'renderer', ref)));
 }
-ok('build/icon.ico exists', fs.existsSync(path.join(root, 'build/icon.ico')));
+ok('build/icon.png is the fresh Anapausis mark (electron-builder derives .ico/.icns from it)', fs.existsSync(path.join(root, 'build/icon.png')) && fs.statSync(path.join(root, 'build/icon.png')).size > 2000);
 ok('build/icon.png exists', fs.existsSync(path.join(root, 'build/icon.png')));
 const browserData = require('../shared/browser-data');
 for (const w of browserData.WALLPAPERS) {
@@ -250,7 +250,7 @@ ok('chrome:// internal scheme refused', guard.normalizeInput('chrome://settings'
 const vs = guard.normalizeInput('view-source:https://pornhub.com/', 'duckduckgo');
 ok('view-source unwraps and Guard still blocks the inner site', vs.kind === 'view-source' && (guard.classify(vs.url, guard.DEFAULT_SETTINGS) || {}).category === 'adult', vs.url);
 ok('view-source of a clean site is allowed', guard.normalizeInput('view-source:https://example.com/', 'duckduckgo').kind === 'view-source');
-ok('selah:// internal pages still work', guard.normalizeInput('selah://settings', 'duckduckgo').url === 'selah://settings');
+ok('anapausis:// internal pages still work', guard.normalizeInput('anapausis://settings', 'duckduckgo').url === 'anapausis://settings');
 
 /* ---------- Guard ---------- */
 section('Guard');
@@ -297,7 +297,7 @@ const demoSrc = fs.readFileSync('renderer/demo.js', 'utf8');
 ok('settings defaults carry firstRunDone, faithMode and railExpanded',
   storeSrc.includes('firstRunDone: false') && demoSrc.includes("faithMode: 'full'") && demoSrc.includes('railExpanded: false'));
 ok('demo preview can opt out of the first run for tests', demoSrc.includes("get('firstRun')"));
-ok('first run routes the initial tab in Electron', fs.readFileSync('electron/main.js', 'utf8').includes("if (!s.firstRunDone) return 'selah://welcome';"));
+ok('first run routes the initial tab in Electron', fs.readFileSync('electron/main.js', 'utf8').includes("if (!s.firstRunDone) return 'anapausis://welcome';"));
 ok('welcome offers news and faith choices', demoSrc.length > 0 && fs.readFileSync('renderer/app.js', 'utf8').includes('faith:off') && fs.readFileSync('renderer/app.js', 'utf8').includes('news:show'));
 const cssSrc = fs.readFileSync('renderer/styles.css', 'utf8');
 ok('small-window start page media query prevents overlap', cssSrc.includes('max-height: 640px') && cssSrc.includes('.start-quote-bar {\n    position: static'));
@@ -397,6 +397,24 @@ ok('AI sanitizer blocks harmful model replies and key leaks, passes safe ones', 
 ok('main process wires ai:chat, ai:status and electron-updater', (() => {
   const m = fs.readFileSync('electron/main.js', 'utf8');
   return m.includes("case 'ai:chat'") && m.includes("case 'ai:status'") && m.includes("require('electron-updater')") && m.includes('autoInstallOnAppQuit = true');
+})());
+ok('AI key is sealed: encrypted at rest (safeStorage), stripped from every state payload, never sent to the renderer', (() => {
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  return m.includes("delete settings.aiKeyEnc") && m.includes("delete settings.aiApiKey") &&
+    m.includes('safeStorage.encryptString') && m.includes('safeStorage.decryptString') &&
+    m.includes("'aiKeyEnc'") /* protected from settings:set */ &&
+    !/payload\.settings\s*=\s*store\.settings\(\)/.test(m);
+})());
+ok('AI cloud calls are rate-limited (30/hour) and the request body is hard-capped', (() => {
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  const a = fs.readFileSync('shared/ai.js', 'utf8');
+  return /aiCalls\.length < 30/.test(m) && /body\.length > 70000/.test(a);
+})());
+ok('anapausis:// is the canonical internal scheme; selah:// still opens for old bookmarks', (() => {
+  const g = fs.readFileSync('shared/guard.js', 'utf8');
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  const d = fs.readFileSync('renderer/demo.js', 'utf8');
+  return g.includes('^(https?|anapausis|selah)') && m.includes('/^(selah|anapausis):\\/\\//i') && d.includes('/^(selah|anapausis):\\/\\//i');
 })());
 ok('package build publishes to the project GitHub repo', (() => {
   const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));

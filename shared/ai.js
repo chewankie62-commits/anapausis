@@ -135,6 +135,13 @@
     if (!convo.length) return { error: 'no-messages' };
     var lang = detectLanguage(convo[convo.length - 1].content);
     convo.unshift({ role: 'system', content: systemPrompt() });
+    var body = JSON.stringify({ model: model, messages: convo, max_tokens: 700, temperature: 0.4 });
+    /* Hard upload cap: if a hostile chain of oversized messages sneaks past
+     * the per-message caps, drop the oldest turns until the body fits. */
+    while (body.length > 70000 && convo.length > 2) {
+      convo.splice(1, 1);
+      body = JSON.stringify({ model: model, messages: convo, max_tokens: 700, temperature: 0.4 });
+    }
     return {
       url: base + '/chat/completions',
       language: lang,
@@ -144,7 +151,7 @@
           'Authorization': 'Bearer ' + String(s.aiApiKey || '').trim(),
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ model: model, messages: convo, max_tokens: 700, temperature: 0.4 })
+        body: body
       }
     };
   }

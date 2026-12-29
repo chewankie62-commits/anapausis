@@ -20,10 +20,10 @@ function ok(name, cond, detail){ if(cond){pass++; console.log('  ok   '+name);} 
                ['memorize','Memorize'],['pdf','Open a PDF'],['settings','Appearance'],['about','Anapausis']];
   for (const [pg, marker] of pages) {
     errs.length=0;
-    await p.fill('#address','selah://'+pg); await p.press('#address','Enter');
+    await p.fill('#address','anapausis://'+pg); await p.press('#address','Enter');
     await p.waitForTimeout(450);
     const info=await p.evaluate((id)=>{ const el=document.getElementById('page-'+id); return {vis:el&&!el.hidden, len:el?el.innerHTML.length:0}; }, pg);
-    ok('page selah://'+pg+' renders ('+marker+')', info.vis && info.len>120 && errs.length===0, 'len='+info.len+' errs='+errs.join('|'));
+    ok('page anapausis://'+pg+' renders ('+marker+')', info.vis && info.len>120 && errs.length===0, 'len='+info.len+' errs='+errs.join('|'));
   }
 
   /* 2. external + anchor links on the live site all resolve */
@@ -46,7 +46,7 @@ function ok(name, cond, detail){ if(cond){pass++; console.log('  ok   '+name);} 
   ok('site: all anchor targets exist ('+[...new Set(anchors)].length+')', missingAnchors.length===0, missingAnchors.join(','));
 
   /* 4. edge cases in the omnibox */
-  const edge=['', '     ', 'x'.repeat(2000), 'https://', 'javascript:alert(1)', 'selah://nonsensepage', '😀 emoji search', 'a.'.repeat(300)];
+  const edge=['', '     ', 'x'.repeat(2000), 'https://', 'javascript:alert(1)', 'anapausis://nonsensepage', '😀 emoji search', 'a.'.repeat(300)];
   for (const t of edge) {
     await p.fill('#address', t); await p.press('#address','Enter'); await p.waitForTimeout(120);
   }
@@ -71,7 +71,7 @@ function ok(name, cond, detail){ if(cond){pass++; console.log('  ok   '+name);} 
   ok('palette: opens via Ctrl+K ('+paletteOpen+'), finds Counsel ('+counselCmd+'), runs it ('+counselShown+')', paletteOpen&&counselCmd>=1&&counselShown);
 
   /* 7. PDF editor E2E (short): load → render → save → download fires */
-  await p.fill('#address','selah://pdf'); await p.press('#address','Enter'); await p.waitForTimeout(500);
+  await p.fill('#address','anapausis://pdf'); await p.press('#address','Enter'); await p.waitForTimeout(500);
   const { PDFDocument, StandardFonts } = require('/home/user/workspace/node_modules/pdf-lib');
   const doc1=await PDFDocument.create(); const pg1=doc1.addPage([595,842]);
   pg1.drawText('deep QA', { x: 50, y: 700, size: 16, font: await doc1.embedFont(StandardFonts.Helvetica) });
@@ -87,7 +87,7 @@ function ok(name, cond, detail){ if(cond){pass++; console.log('  ok   '+name);} 
   ok('pdf editor: save produces a valid PDF file', fs.existsSync('/tmp/qa-saved.pdf') && fs.readFileSync('/tmp/qa-saved.pdf').length>500);
 
   /* 8. SRS: pick → review → mastery advances */
-  await p.fill('#address','selah://memorize'); await p.press('#address','Enter'); await p.waitForTimeout(400);
+  await p.fill('#address','anapausis://memorize'); await p.press('#address','Enter'); await p.waitForTimeout(400);
   await p.locator('[data-srs-pick]').first().click(); await p.waitForTimeout(300);
   await p.locator('[data-srs-add]').click(); await p.waitForTimeout(500);
   const memText=await p.locator('#page-memorize').innerText();

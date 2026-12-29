@@ -15,7 +15,7 @@ const DEFAULTS = () => ({
     glassBlur: 22,
     glassOpacity: 62,
     searchEngine: 'duckduckgo',
-    homepage: 'selah://newtab',
+    homepage: 'anapausis://newtab',
     showBookmarksBar: false,
     showSidebar: true,
     showQuoteOnStart: true,
