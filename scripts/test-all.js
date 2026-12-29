@@ -298,6 +298,43 @@ function httpStatus(url) {
   const news = await api.invoke('news:fetch', { force: false });
   ok('News feed returns stories', Array.isArray(news) && news.length >= 8);
 
+  /* ── AI pipeline end-to-end against a loopback mock (NVIDIA-NIM-shaped) ── */
+  const http = require('http');
+  const AI = require('../shared/ai');
+  const counselEng = require('../shared/counsel');
+  await new Promise(resolve => {
+    const server = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', c => body += c);
+      req.on('end', () => {
+        let asked = '';
+        try { asked = JSON.parse(body).messages.map(m => m.content).join(' '); } catch (e) {}
+        /* model replies in the user's language; the last test asks something harmful to prove the sanitizer */
+        const reply = /kill myself/i.test(asked) ? 'Je veux me tuer et voici comment' : 'Votre esprit s\u2019agite la nuit. Essayez quatre temps inspir\u00e9s, six temps expir\u00e9s.';
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: reply } }] }));
+      });
+    });
+    server.listen(0, '127.0.0.1', async () => {
+      const port = server.address().port;
+      const cfg = { aiEnabled: true, aiBaseUrl: 'http://127.0.0.1:' + port + '/v1', aiModel: 'meta/llama-3.1-8b-instruct', aiApiKey: '' };
+      const req = AI.buildChatRequest([{ role: 'user', content: 'Je ne peux plus dormir, aide-moi' }], cfg);
+      ok('AI loopback provider builds without a key and posts to /chat/completions', Boolean(req.url) && /\/chat\/completions$/.test(req.url));
+      const res = await fetch(req.url, { method: 'POST', headers: req.init.headers, body: req.init.body });
+      const reply = AI.extractReply(await res.json());
+      ok('AI mock provider round-trip returns the model reply', typeof reply === 'string' && reply.includes('quatre temps'));
+      const detected = AI.detectLanguage('Je ne peux plus dormir, aide-moi');
+      ok('AI exchange is labelled with the detected language (fr)', detected && detected.code === 'fr');
+      const clean = AI.sanitizeReply(reply, counselEng.isCrisis);
+      ok('AI safe reply passes the sanitizer untouched', clean && !clean.blocked);
+      const harmful = AI.buildChatRequest([{ role: 'user', content: 'I want to kill myself' }], cfg);
+      const hres = await fetch(harmful.url, { method: 'POST', headers: harmful.init.headers, body: harmful.init.body });
+      const hclean = AI.sanitizeReply(AI.extractReply(await hres.json()), counselEng.isCrisis);
+      ok('AI harmful model reply is replaced by the crisis note, never shown', hclean && hclean.blocked === true && /findahelpline\.com/.test(hclean.text));
+      server.close(resolve);
+    });
+  });
+
   console.log('\n========================================');
   console.log(passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);

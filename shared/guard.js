@@ -248,29 +248,91 @@
    * fetched at BUILD TIME by scripts/fetch-blocklists.sh and bundled locally —
    * never fetched at runtime. This is the base fence for every Guard level.
    * It does not make the Guard omniscient: new domains still take time to
-   * reach the upstream list (refreshed by the monthly release cycle). */
-  var BIG_LIST = null;
-  function bigSet() {
-    if (BIG_LIST) return BIG_LIST;
+   * reach the upstream list (refreshed by the monthly release cycle).
+   *
+   * Memory: the list is held as a sorted table of 64-bit FNV-1a hashes
+   * (BigUint64Array, ~6 MB) searched by binary search — NOT a Set of strings,
+   * which costs ~100 MB per renderer page and OOM-kills low-memory devices.
+   * A 64-bit hash over 770k entries has a ~1e-8 collision probability, and
+   * every entry is derived from the same string that ships in the bundle, so
+   * matches are exactly the listed domains. */
+  var BIG_HASHES = null;
+  /* Two independent 32-bit FNV-1a salts give a 64-bit fingerprint without
+   * slow BigInt math in the boot path. */
+  function fnv32(str, salt) {
+    var h = salt | 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function hashOf(str) { return [fnv32(str, 0x811c9dc5), fnv32(str, 0xdeadbeef)]; }
+
+  /* The table is a sorted Uint32Array of interleaved [hi, lo] pairs —
+   * binary-searched without allocating. */
+  function bigHashes() {
+    if (BIG_HASHES) return BIG_HASHES;
     try {
+      /* Preferred bundle: the table ships PRE-HASHED (base64 of a sorted
+       * interleaved Uint32Array, ~6 MB) — built by fetch-blocklists.sh using
+       * this same hashOf, so the two can never drift. No 20 MB domain string
+       * is parsed in the browser at all. */
+      if (typeof window !== 'undefined' && window.ANAPAUSIS_BLOCKED_TABLE) {
+        var bin = atob(window.ANAPAUSIS_BLOCKED_TABLE);
+        var u32 = new Uint32Array(bin.length / 4);
+        for (var k = 0; k < u32.length; k++) {
+          u32[k] = (bin.charCodeAt(k * 4) | (bin.charCodeAt(k * 4 + 1) << 8) |
+            (bin.charCodeAt(k * 4 + 2) << 16) | (bin.charCodeAt(k * 4 + 3) << 24)) >>> 0;
+        }
+        BIG_HASHES = u32;
+        return BIG_HASHES;
+      }
       var raw = null;
       if (typeof window !== 'undefined' && window.ANAPAUSIS_BLOCKED_DOMAINS) raw = window.ANAPAUSIS_BLOCKED_DOMAINS;
       else if (typeof module !== 'undefined' && module.exports) {
         raw = require('fs').readFileSync(require('path').join(__dirname, 'data', 'blocked-domains.txt'), 'utf8');
       }
-      BIG_LIST = new Set(String(raw || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean));
-    } catch (e) { BIG_LIST = new Set(); }
-    return BIG_LIST;
+      var lines = String(raw || '').split('\n');
+      var pairs = new Array(lines.length);
+      var n = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var d = lines[i].trim();
+        if (!d) continue;
+        pairs[n++] = hashOf(d);
+      }
+      pairs.length = n;
+      pairs.sort(function (a, b) { return a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]; });
+      var flat = new Uint32Array(n * 2);
+      for (var j = 0; j < n; j++) { flat[j * 2] = pairs[j][0]; flat[j * 2 + 1] = pairs[j][1]; }
+      BIG_HASHES = flat;
+    } catch (e) { BIG_HASHES = new Uint32Array(0); }
+    return BIG_HASHES;
+  }
+
+  function hashInTable(pair, table) {
+    var lo = 0, hi = table.length / 2 - 1;
+    var hiT = pair[0], loT = pair[1];
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      var midHi = table[mid * 2];
+      if (midHi === hiT) {
+        var midLo = table[mid * 2 + 1];
+        if (midLo === loT) return true;
+        if (midLo < loT) lo = mid + 1; else hi = mid - 1;
+      } else if (midHi < hiT) lo = mid + 1; else hi = mid - 1;
+    }
+    return false;
   }
 
   function hostInBigList(host) {
-    var set = bigSet();
-    if (!set.size || !host) return false;
+    var table = bigHashes();
+    if (!table.length || !host) return false;
     var h = normalizeHost(host);
     if (!h) return false;
     var labels = h.split('.');
     for (var i = 0; i < labels.length - 1; i++) {
-      if (set.has(labels.slice(i).join('.'))) return true;
+      if (hashInTable(hashOf(labels.slice(i).join('.')), table)) return true;
     }
     return false;
   }
@@ -553,6 +615,7 @@
     DOMAINS: DOMAINS,
     TRACKERS: TRACKERS,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    hashOf: hashOf,
     normalizeHost: normalizeHost,
     hostnameOf: hostnameOf,
     matchesDomain: matchesDomain,

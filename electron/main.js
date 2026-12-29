@@ -15,6 +15,7 @@ const content = require('../shared/content');
 const browserData = require('../shared/browser-data');
 const bookmarksFile = require('../shared/bookmarks');
 const selahAI = require('../shared/ai');
+const selahCounsel = require('../shared/counsel');
 let autoUpdater = null;
 try {
   if (process.platform !== 'darwin') { /* macOS zips are unsigned; electron-updater requires signed mac builds */
@@ -432,7 +433,7 @@ async function aiChat(payload) {
     /* last-line defence: the reply is re-checked for crisis patterns and
      * key-like leaks before it is shown anywhere (the renderer gates the
      * request crisis-first; this gates the response) */
-    const clean = selahAI.sanitizeReply(text);
+    const clean = selahAI.sanitizeReply(text, selahCounsel.isCrisis);
     if (!clean) return { error: 'empty' };
     if (clean.blocked) return { text: clean.text, filtered: true };
     return { text: clean.text };

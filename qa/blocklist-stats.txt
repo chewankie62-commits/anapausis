@@ -1,5 +1,5 @@
-domains: 769820
-fetched: 2026-12-29T08:52:20.585Z
+domains: 770125
+fetched: 2026-12-29T18:18:34.196Z
 sources:
   stevenblack-gambling-porn: https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling-porn/hosts
   phishing-database: https://phish.co.za/latest/ALL-phishing-domains.lst
