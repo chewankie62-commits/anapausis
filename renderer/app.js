@@ -267,6 +267,14 @@
     zp.hidden = zoom === 100;
     zp.textContent = zoom + '%';
 
+    /* Update pill: never let a staged update be invisible. Staged = one
+     * click restarts and installs; available (macOS/portable) = open About. */
+    const up = $('update-pill');
+    const ui = S.updateInfo || {};
+    up.hidden = !(ui.available || ui.staged);
+    up.textContent = ui.staged ? 'Update ready — restart to install' : 'Update: ' + (ui.latest || 'new version');
+    up.title = ui.staged ? 'Quit and install the downloaded update now' : 'Open About for the update';
+
     const isBookmarked = web && (S.bookmarks || []).some(b => b.url === t.url);
     $('addr-star').classList.toggle('on', isBookmarked);
 
@@ -1306,8 +1314,11 @@ function renderTodayPage() {
     let updateLine;
     if (!api.isElectron) {
       updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> update checks apply to the installed desktop app.</p>';
+    } else if (u.staged) {
+      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Update ready:</strong> Anapausis ' + esc(u.latest || '') + ' is downloaded and will install when you quit — or install it right now. ' +
+        '<button class="pill-btn sm" data-act="update-install" style="margin-left:6px">Restart &amp; install now</button></p>';
     } else if (u.available) {
-      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Update available:</strong> Anapausis ' + esc(u.latest || '') + ' is published (you have ' + esc(u.current || '') + '). ' +
+      updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Update available:</strong> Anapausis ' + esc(u.latest || '') + ' is published (you have ' + esc(u.current || '') + '). The installed app downloads it automatically and installs on quit. ' +
         '<button class="pill-btn glass sm" data-act="update-open" style="margin-left:6px">Open the release page</button></p>';
     } else if (checked) {
       updateLine = '<p style="color:var(--ink-2);line-height:1.7"><strong>Updates:</strong> you are up to date (checked ' + esc(checked) + ' against GitHub releases — the only automatic network call Anapausis makes, and it can be turned off in Settings).</p>';
@@ -2482,6 +2493,12 @@ function renderTodayPage() {
             if (at && at.internalName === 'about') renderViewport();
           }
         }
+        else if (a === 'update-install') {
+          if (api.isElectron) {
+            await call('update:install', {});
+            showToast('Restarting to install…', 'success');
+          }
+        }
         else if (a === 'close-modal') closeModal();
         else if (a === 'close-rail-pop') { railPopover = null; renderRailPopover(); renderLeftRail(); syncInsets(); }
         else if (a === 'open-add-dial') openAddDialModal();
@@ -2771,6 +2788,11 @@ function renderTodayPage() {
     });
     $('addr-shield').addEventListener('click', () => toggleRailPopover('site-info'));
     $('zoom-pill').addEventListener('click', () => call('zoom', { direction: 'reset' }));
+    $('update-pill').addEventListener('click', () => {
+      const ui = S.updateInfo || {};
+      if (ui.staged) call('update:install', {});
+      else openInternal('anapausis://about');
+    });
     $('addr-star').addEventListener('click', () => {
       const t = activeTab();
       if (!t || t.type !== 'web') { showToast('Open a website first to bookmark it'); return; }

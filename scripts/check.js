@@ -410,6 +410,12 @@ ok('AI cloud calls are rate-limited (30/hour) and the request body is hard-cappe
   const a = fs.readFileSync('shared/ai.js', 'utf8');
   return /aiCalls\.length < 30/.test(m) && /body\.length > 70000/.test(a);
 })());
+ok('staged updates are visible: toolbar pill + one-click install (quitAndInstall)', (() => {
+  const m = fs.readFileSync('electron/main.js', 'utf8');
+  const r = fs.readFileSync('renderer/app.js', 'utf8');
+  return m.includes('updateStaged = true') && m.includes("case 'update:install'") && m.includes('quitAndInstall(false, true)') &&
+    r.includes("update-pill") && r.includes("data-act=\"update-install\"") && r.includes('Update ready');
+})());
 ok('anapausis:// is the canonical internal scheme; selah:// still opens for old bookmarks', (() => {
   const g = fs.readFileSync('shared/guard.js', 'utf8');
   const m = fs.readFileSync('electron/main.js', 'utf8');

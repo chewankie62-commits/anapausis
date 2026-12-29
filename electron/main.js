@@ -188,7 +188,7 @@ function statePayload(full) {
     fullscreen: win ? win.isFullScreen() : false,
     chromeHeight,
     isDev: IS_DEV,
-    updateInfo: updateInfo || null
+    updateInfo: updateInfo ? Object.assign({}, updateInfo, { staged: updateStaged }) : null
   };
   if (full) {
     payload.speedDial = store.get('speedDial');
@@ -484,6 +484,7 @@ const UPDATE_CHECK_URL = process.env.SELAH_UPDATE_URL ||
   'https://api.github.com/repos/chewankie62-commits/anapausis/releases/latest';
 const UPDATE_CHECK_INTERVAL_MS = 20 * 60 * 60 * 1000; /* at most once every 20 h */
 let updateInfo = null;
+let updateStaged = false;
 
 function versionNewer(candidate, current) {
   const pa = String(candidate || '').split('.').map(n => parseInt(n, 10) || 0);
@@ -1937,6 +1938,10 @@ function registerIpc() {
       case 'news:fetch': return await fetchLiveNews(Boolean(payload.force));
       case 'update:check': return await checkForUpdates(true);
       case 'update:open': if (updateInfo && updateInfo.url && /^https:\/\//i.test(updateInfo.url)) shell.openExternal(updateInfo.url); return statePayload(false);
+      case 'update:install':
+        /* One click: quit and install the staged update (Windows/Linux). */
+        if (updateStaged && autoUpdater) autoUpdater.quitAndInstall(false, true);
+        return statePayload(false);
       case 'ai:chat': return await aiChat(payload || {});
       case 'ai:status': {
         const cfg = selahAI.isConfigured(store.settings());
@@ -2260,13 +2265,17 @@ if (!gotLock) {
       const throttled = Date.now() - (store.get('lastUpdateCheckAt') || 0) < 20 * 60 * 60 * 1000;
       if (autoUpdater && !throttled) {
         autoUpdater.on('update-downloaded', (info) => {
+          updateStaged = true;
           markChecked();
-          toast('Anapausis ' + (info && info.version ? info.version : 'update') + ' downloaded — it installs next time you quit.', 'success');
+          toast('Anapausis ' + (info && info.version ? info.version : 'update') + ' is ready — the toolbar shows "Update ready" to install it now.', 'success');
           sendState(true);
         });
         autoUpdater.on('update-not-available', markChecked);
         autoUpdater.on('error', (err) => { markChecked(); console.warn('[Anapausis] auto-update:', err && err.message); });
         autoUpdater.checkForUpdates().catch((err) => console.warn('[Anapausis] auto-update:', err && err.message));
+        /* The staged state can be missed if the app quit mid-session: on
+         * every boot also ask once whether a newer version is simply out. */
+        setTimeout(() => { checkForUpdates(false); }, 15000);
       } else if (!throttled) {
         setTimeout(() => { checkForUpdates(false); }, 4000);
       }
