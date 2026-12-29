@@ -1,61 +1,61 @@
 {
   "product": "Anapausis",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "channel": "project preview",
   "released": "2026-12-29",
   "files": [
     {
       "platform": "Installer",
-      "artifact": "Anapausis-Setup-2.2.2.exe",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.2.exe",
-      "bytes": 164030365,
+      "artifact": "Anapausis-Setup-2.2.3.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.3.exe",
+      "bytes": 164030348,
       "size": "156.4 MB",
-      "sha256": "fc52876b25afef8c4d5bed710a9a3d9c372337bc2ddf70fbe5e054c1f524ea70",
+      "sha256": "6ea03579ac399ae316261ae1c4e80679272a48b1dba06f926fa4263302bbc1b1",
       "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
     },
     {
       "platform": "Portable",
-      "artifact": "Anapausis-Portable-2.2.2.exe",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.2.exe",
-      "bytes": 134992093,
+      "artifact": "Anapausis-Portable-2.2.3.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.3.exe",
+      "bytes": 134998637,
       "size": "128.7 MB",
-      "sha256": "8383223b42401189224d142a9b115ab29a7f6f6dc291fbe2e2fd77c86e17d0f8",
+      "sha256": "d481ec4bba61c1b9608f8f1202a8d8510f85511b17e5bdf9631de02bf13c8f00",
       "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
     },
     {
       "platform": "Android APK",
-      "artifact": "Anapausis-2.2.2.apk",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.2.apk",
+      "artifact": "Anapausis-2.2.3.apk",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.3.apk",
       "bytes": 6259924,
       "size": "6.0 MB",
-      "sha256": "d341ee105a34a9d5c7f5f9c6156a1aa069ab12fd9eccea27def182a6864fb043",
+      "sha256": "4895969744330d56da4f084d28133d915e3db2013ee58ffdaa080c8539b4c3a2",
       "signing": "APK signature v1+v2 (local keystore)"
     },
     {
       "platform": "Linux AppImage",
-      "artifact": "Anapausis-2.2.2-Linux-x86_64.AppImage",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.2-Linux-x86_64.AppImage",
-      "bytes": 182722805,
+      "artifact": "Anapausis-2.2.3-Linux-x86_64.AppImage",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.3-Linux-x86_64.AppImage",
+      "bytes": 182722602,
       "size": "174.3 MB",
-      "sha256": "1703458b846aa390c858ffa82dc234bce4983437f9a63654191c3e09dfae64d6",
+      "sha256": "d5fd7c6b441d2c7aae990aa86890c29be21810b76fe6eb2dc564bf9087338de8",
       "signing": "Unsigned AppImage"
     },
     {
       "platform": "macOS (Apple silicon)",
-      "artifact": "Anapausis-2.2.2-macOS-arm64.zip",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.2-macOS-arm64.zip",
-      "bytes": 170766992,
+      "artifact": "Anapausis-2.2.3-macOS-arm64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.3-macOS-arm64.zip",
+      "bytes": 170767016,
       "size": "162.9 MB",
-      "sha256": "04c90fb05005d52bb8fc0b4aaa3a8571813ee2633eb549bf312b35c484ecb63f",
+      "sha256": "1ad7dadf1adb14b16ce5ce576dc4e14cb0474b79ac26d5a7b9d7ab1e0c7135dc",
       "signing": "Unsigned — right-click → Open on first launch"
     },
     {
       "platform": "macOS (Intel)",
-      "artifact": "Anapausis-2.2.2-macOS-x64.zip",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.2-macOS-x64.zip",
-      "bytes": 174919095,
+      "artifact": "Anapausis-2.2.3-macOS-x64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.3-macOS-x64.zip",
+      "bytes": 174919119,
       "size": "166.8 MB",
-      "sha256": "554003a4e6a1a2542c1f6b714be6abbcaac9c46e33fda700c09eed52caa4b40b",
+      "sha256": "a7518cadaaf3287f26f9c866dc4b6ab33900193a913d9bbc353cee6a7750e31d",
       "signing": "Unsigned — right-click → Open on first launch"
     }
   ]
