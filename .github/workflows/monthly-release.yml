@@ -79,7 +79,8 @@ jobs:
             ./squashfs-root/anapausis --headless --no-sandbox --disable-gpu \
             --ozone-platform=headless --disable-dev-shm-usage \
             --log-net-log=$PWD/netlog.json "selah://about" > /dev/null 2>&1 || true
-          GVT1=$(grep -c gvt1 netlog.json || echo 0)
+          [ -f netlog.json ] || { echo 'FAIL: no net-log produced — the app did not run'; exit 1; }
+          GVT1=$(grep -c gvt1 netlog.json 2>/dev/null || true); GVT1=${GVT1:-0}
           EXT=$(grep -oE '"url":"https?://[^"]+"' netlog.json | grep -v api.github.com | wc -l)
           echo "gvt1: $GVT1 | non-update external: $EXT"
           [ "$GVT1" -eq 0 ] && [ "$EXT" -eq 0 ] || { echo 'FAIL: unexplained egress — release stays draft'; exit 1; }
