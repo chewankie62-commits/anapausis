@@ -71,7 +71,7 @@ jobs:
 
       - name: Headless net-log smoke — zero-request gate
         run: |
-          sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2
+          sudo apt-get update && sudo apt-get install -y libgtk-3-0 libnss3 libasound2t64
           ./dist/Anapausis-*-Linux-x86_64.AppImage --appimage-extract > /dev/null
           SELAH_SMOKE_EXIT_MS=12000 timeout -s TERM 30 \
             ./squashfs-root/anapausis --headless --no-sandbox --disable-gpu \
