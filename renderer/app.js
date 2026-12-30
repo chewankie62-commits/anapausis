@@ -70,7 +70,12 @@
   function wallpaperObj() {
     const s = S.settings || {};
     if (s.wallpaper === 'custom' && s.customWallpaper) {
-      return { id: 'custom', name: 'Custom', file: s.customWallpaper, mode: s.theme || 'light', custom: true };
+      /* apply-time re-validation: a stored value that isn't a raster data-URL
+       * (PNG/JPEG/WebP only) is ignored rather than rendered */
+      const w = String(s.customWallpaper);
+      if (/^data:image\/(png|jpe?g|webp);base64,/.test(w) && w.length <= 7 * 1024 * 1024) {
+        return { id: 'custom', name: 'Custom', file: w, mode: s.theme || 'light', custom: true };
+      }
     }
     return B.WALLPAPERS.find(w => w.id === s.wallpaper) || B.WALLPAPERS[0];
   }
@@ -229,7 +234,9 @@
         (t.muted ? '<span class="tab-muted" title="Tab muted">M</span>' : '') +
         '<button class="tab-close" data-close="' + esc(t.id) + '" title="Close tab" aria-label="Close ' + esc(t.title || 'tab') + '">' + ico('i-close') + '</button>' +
       '</div>'
-    ).join('');
+    ).join('') +
+    /* the + lives right after the most recent tab — one click to a new tab */
+    '<button class="tab-new" data-tab-new="1" title="New tab (Ctrl+T)" aria-label="New tab">' + ico('i-plus') + '</button>';
   }
 
   /* ── Unified Omnibox Toolbar ───────────────────────────────────── */
@@ -2319,8 +2326,10 @@ function renderTodayPage() {
 
       const closeTabBtn = cl('[data-close]');
       if (closeTabBtn) { e.stopPropagation(); call('tab:close', { id: closeTabBtn.dataset.close }); return; }
+      const newTabBtn = cl('[data-tab-new]');
+      if (newTabBtn) { call('tab:new', { url: 'anapausis://newtab' }); return; }
       const tabEl = cl('.tab');
-      if (tabEl) { call('tab:activate', { id: tabEl.dataset.id }); return; }
+      if (tabEl && !tabEl.classList.contains('tab-new')) { call('tab:activate', { id: tabEl.dataset.id }); return; }
 
       const sdRem = cl('[data-sd-remove]');
       if (sdRem) { e.stopPropagation(); call('speedDial:remove', { id: sdRem.dataset.sdRemove }); return; }
@@ -2616,16 +2625,33 @@ function renderTodayPage() {
     });
 
     /* Change / Input delegation for toggles, selects, sliders, filters */
-    document.addEventListener('change', (e) => {
+    document.addEventListener('change', async (e) => {
       const el = e.target;
       if (el.id === 'wallpaper-file-input' && el.files && el.files[0]) {
+        /* Strict custom-wallpaper gate: real PNG/JPEG/WebP only (magic bytes,
+         * not the file name — a renamed SVG or HTML payload is refused), and
+         * at most 5 MB so the stored data-URL can't bloat the profile. */
+        const f = el.files[0];
+        el.value = '';
+        const MAX_WALL_BYTES = 5 * 1024 * 1024;
+        if (f.size > MAX_WALL_BYTES) { showToast('That picture is over 5 MB — choose a smaller one', 'error'); return; }
+        const head = new Uint8Array(await f.slice(0, 16).arrayBuffer());
+        const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4E && head[3] === 0x47;
+        const isJpeg = head[0] === 0xFF && head[1] === 0xD8 && head[2] === 0xFF;
+        const isWebp = head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 &&
+          head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50;
+        if (!isPng && !isJpeg && !isWebp) {
+          showToast('Only PNG, JPEG or WebP pictures are allowed', 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
-          call('settings:set', { patch: { wallpaper: 'custom', customWallpaper: reader.result } });
+          const dataUrl = String(reader.result || '');
+          if (dataUrl.length > MAX_WALL_BYTES * 1.4) { showToast('That picture is too large to store', 'error'); return; }
+          call('settings:set', { patch: { wallpaper: 'custom', customWallpaper: dataUrl } });
           showToast('Custom wallpaper applied', 'success');
         };
-        reader.readAsDataURL(el.files[0]);
-        el.value = '';
+        reader.readAsDataURL(f);
         return;
       }
       if (el.id === 'bookmark-file-input' && el.files && el.files[0]) {

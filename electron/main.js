@@ -2006,9 +2006,23 @@ function registerIpc() {
         if (res.canceled || !res.filePaths.length) return statePayload(true);
         try {
           const fp = res.filePaths[0];
-          const ext = path.extname(fp).slice(1).toLowerCase().replace('jpg', 'jpeg');
-          const b64 = fs.readFileSync(fp).toString('base64');
-          store.updateSettings({ wallpaper: 'custom', customWallpaper: `data:image/${ext};base64,${b64}` });
+          const buf = fs.readFileSync(fp);
+          /* Same gate as the web path: magic bytes, not the extension — a
+           * renamed SVG/HTML payload is refused; 5 MB ceiling. */
+          const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47;
+          const isJpeg = buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF;
+          const isWebp = buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+            buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50;
+          if (!isPng && !isJpeg && !isWebp) {
+            toast('Only PNG, JPEG or WebP pictures are allowed', 'error');
+            return statePayload(true);
+          }
+          if (buf.length > 5 * 1024 * 1024) {
+            toast('That picture is over 5 MB — choose a smaller one', 'error');
+            return statePayload(true);
+          }
+          const ext = isPng ? 'png' : isJpeg ? 'jpeg' : 'webp';
+          store.updateSettings({ wallpaper: 'custom', customWallpaper: `data:image/${ext};base64,${buf.toString('base64')}` });
           toast('Custom wallpaper applied', 'success');
         } catch (err) {
           toast('Could not read that image', 'error');

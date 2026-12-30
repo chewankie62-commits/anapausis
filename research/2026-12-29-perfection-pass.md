@@ -115,8 +115,33 @@ navigator.permissions path; same policy as the request handler). Electron fuses
 
 **Code changes:** `electron/main.js` (setPermissionCheckHandler).
 
+## Topic 5 — Mobile app vs the competition (2026-12-30)
+
+**Comparison sources (Brave / Firefox Focus / DuckDuckGo mobile):**
+
+| # | Source | What it told us |
+|---|--------|-----------------|
+| 52 | en.androidsis.com Brave vs Firefox Focus | Brave's optional bottom bar for one-handed use; Focus = no tabs at all; private-tab semantics differ per vendor |
+| 53 | en.todoandroid.es Brave vs Focus | "Intuitive interface: one-handed use and dark mode" as the baseline bar; Brave ~100MB vs Focus ~23MB; DDG's flame-delete pattern |
+| 54 | makeuseof.com best-Android-browser (Brave) | Movable address bar, forced dark mode, single toolbar shortcut buttons, off-by-default AI/rewards extras |
+
+**Adopted (Anapausis Android v2.2.7):** true multi-tab browsing (up to 10 tabs, each its own
+WebView with the Guard applied per request), a tab-count badge on the drawer button, a bottom
+toolbar (back · forward · home · tabs · new-tab) for one-handed reach, system-following dark
+theme for the chrome AND the home page (prefers-color-scheme), a redesigned home (hero card
+search, verse of the day, quick links), and rotation state restore (tab URLs).
+**Deliberately not adopted:** forced dark-mode on web content (unreliable on WebView),
+built-in VPN/wallet/rewards-style extras (contradicts the quiet, accountless premise),
+account sync (contradicts no-account premise).
+
+## Topic 5b — Desktop custom wallpapers (same pass)
+
+**Adopted:** + inline new-tab button right after the most recent tab; 4 new dark wallpapers
+(Night Fjord, Candlelight, Night Pines, Still Night — original generated art); custom picture
+upload gated at every layer — magic-byte sniffing (PNG/JPEG/WebP only; renamed SVG/HTML/GIF
+refused), 5 MB ceiling, data-URL shape re-validated at apply time, dialog filters on the
+Electron path, accept-attr on the picker.
+
 ## Running totals
-- 51 sources logged across 4 topics (blocklist data fetched from 4, helpline numbers
-  cross-checked against 3 independent directories, every number carries its own
-  official `source` URL inside the app).
-- All suites green after every change: 231 static / 104 integration / 78 UI / 17 deep-QA.
+- 54 sources logged across 5 topics.
+- Suites green after every change: 241 static / 109 integration / 80 UI / 17 deep-QA (last full pass 2026-12-30 08:0x).

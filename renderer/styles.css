@@ -311,6 +311,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
 .tab-close .i { width: 11px; height: 11px; stroke-width: 1.8; }
+.tab-new {
+  width: 26px; height: 26px; flex: none;
+  margin: 0 2px;
+  border: 0; border-radius: 7px;
+  background: transparent;
+  display: grid; place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.tab-new:hover { background: var(--line); color: var(--ink); }
+.tab-new:active { background: var(--green); color: #fff; }
+.tab-new .i { width: 13px; height: 13px; }
 .tab-close:hover { background: var(--hairline); color: var(--ink); }
 
 .circle-btn {

@@ -54,6 +54,42 @@
       mode: 'dark',
       scrim: 'rgba(8, 12, 18, 0.22)',
       accent: '#7aa9c4'
+    },
+    {
+      id: 'nightfjord',
+      name: 'Night Fjord',
+      subtitle: 'Stars over still water',
+      file: 'assets/wall-nightfjord.jpg',
+      mode: 'dark',
+      scrim: 'rgba(6, 10, 16, 0.3)',
+      accent: '#7aaed6'
+    },
+    {
+      id: 'candle',
+      name: 'Candlelight',
+      subtitle: 'One small warm flame',
+      file: 'assets/wall-candle.jpg',
+      mode: 'dark',
+      scrim: 'rgba(16, 12, 8, 0.34)',
+      accent: '#d8b473'
+    },
+    {
+      id: 'pines',
+      name: 'Night Pines',
+      subtitle: 'Mist between dark trees',
+      file: 'assets/wall-pines.jpg',
+      mode: 'dark',
+      scrim: 'rgba(6, 14, 10, 0.32)',
+      accent: '#7cb59a'
+    },
+    {
+      id: 'stillnight',
+      name: 'Still Night',
+      subtitle: 'A lake that mirrors the sky',
+      file: 'assets/wall-stillnight.jpg',
+      mode: 'dark',
+      scrim: 'rgba(8, 10, 22, 0.3)',
+      accent: '#94a3b8'
     }
   ];
 

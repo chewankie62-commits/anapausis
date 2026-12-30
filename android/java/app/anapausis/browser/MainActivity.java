@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -12,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -19,9 +22,13 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -35,27 +42,58 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Anapausis for Android — a Chromium WebView browser.
+ * Anapausis for Android — a Chromium WebView browser with real multi-tab
+ * browsing, a bottom toolbar, and a dark theme that follows the system.
  *
- * The Pure Web Guard checks every request against a local domain list and a
- * local search-query vocabulary before it leaves the device; strict SafeSearch
- * is enforced for the engines that support it and YouTube runs in Restricted
- * Mode. The Guard is a local fence, not a guarantee; nothing is uploaded
- * anywhere by this app itself.
+ * The Pure Web Guard checks every request (in every tab) against a local
+ * domain list and a local search-query vocabulary before it leaves the
+ * device; strict SafeSearch is enforced for the engines that support it and
+ * YouTube runs in Restricted Mode. The Guard is a local fence, not a
+ * guarantee; nothing is uploaded anywhere by this app itself.
  */
 public class MainActivity extends Activity {
 
-  private static final int COLOR_PAPER = Color.parseColor("#f4f3ed");
-  private static final int COLOR_SURFACE = Color.parseColor("#fcfbf8");
-  private static final int COLOR_INK = Color.parseColor("#202720");
-  private static final int COLOR_MUTED = Color.parseColor("#8a948b");
-  private static final int COLOR_GREEN = Color.parseColor("#355c49");
-  private static final int COLOR_DANGER = Color.parseColor("#b93f34");
-  private static final String HOME_URL = "file:///android_asset/home.html";
+  /* Day palette */
+  private static final int PAPER = Color.parseColor("#f4f3ed");
+  private static final int SURFACE = Color.parseColor("#fcfbf8");
+  private static final int INK = Color.parseColor("#202720");
+  private static final int MUTED = Color.parseColor("#8a948b");
+  private static final int GREEN = Color.parseColor("#355c49");
+  private static final int DANGER = Color.parseColor("#b93f34");
+  private static final int LINE = Color.parseColor("#e2e0d6");
+  /* Night palette */
+  private static final int D_PAPER = Color.parseColor("#12171c");
+  private static final int D_SURFACE = Color.parseColor("#1a2129");
+  private static final int D_INK = Color.parseColor("#e8eae6");
+  private static final int D_MUTED = Color.parseColor("#8b968f");
+  private static final int D_GREEN = Color.parseColor("#7cb59a");
+  private static final int D_LINE = Color.parseColor("#28313a");
 
-  private WebView web;
+  private static final String HOME_URL = "file:///android_asset/home.html";
+  private static final int MAX_TABS = 10;
+
+  private static final class Tab {
+    WebView view;
+    String url = HOME_URL;
+    String title = "Start Page";
+  }
+
+  private boolean dark;
+  private int paper, surface, ink, muted, green, danger, line;
+
+  private LinearLayout root;
+  private LinearLayout urlShell;
+  private FrameLayout tabContainer;
+  private LinearLayout bottomBar;
+  private LinearLayout tabDrawer;
+  private TextView tabCountBadge;
   private EditText urlBox;
   private TextView guardBadge;
+  private ProgressBar progress;
+  private Button backBtn, fwdBtn;
+
+  private final List<Tab> tabs = new ArrayList<Tab>();
+  private int activeIndex = -1;
 
   private final Set<String> blockedDomains =
       java.util.Collections.synchronizedSet(new HashSet<String>());
@@ -64,6 +102,7 @@ public class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    applyTheme();
     /* The bundled filter is huge (hundreds of thousands of domains); parsing it on
      * the main thread would risk an ANR, so it loads in the background. The Guard
      * simply stays permissive until the set is populated (a moment at cold start;
@@ -79,7 +118,41 @@ public class MainActivity extends Activity {
       String scheme = inbound.getData().getScheme();
       if ("http".equals(scheme) || "https".equals(scheme)) start = inbound.getData().toString();
     }
-    web.loadUrl(start);
+    if (savedInstanceState != null) {
+      /* Rotation/theme change: restore each tab's URL (WebView states can't
+       * survive process reload — pages reload fresh, Guard still applies). */
+      java.util.ArrayList<String> saved = savedInstanceState.getStringArrayList("tabUrls");
+      if (saved != null && !saved.isEmpty()) {
+        for (String u : saved) {
+          newTab(false);
+          activeTab().view.loadUrl(u);
+        }
+        showActiveTab();
+        return;
+      }
+    }
+    newTab(false);
+    activeTab().view.loadUrl(start);
+  }
+
+  @Override
+  protected void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+    java.util.ArrayList<String> urls = new java.util.ArrayList<String>();
+    for (Tab t : tabs) urls.add(t.url == null ? HOME_URL : t.url);
+    outState.putStringArrayList("tabUrls", urls);
+  }
+
+  private void applyTheme() {
+    dark = (getResources().getConfiguration().uiMode
+        & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    paper = dark ? D_PAPER : PAPER;
+    surface = dark ? D_SURFACE : SURFACE;
+    ink = dark ? D_INK : INK;
+    muted = dark ? D_MUTED : MUTED;
+    green = dark ? D_GREEN : GREEN;
+    danger = dark ? Color.parseColor("#e0705f") : DANGER;
+    line = dark ? D_LINE : LINE;
   }
 
   private void loadBlockList() {
@@ -173,7 +246,7 @@ public class MainActivity extends Activity {
     return null;
   }
 
-  /* O(labels) set lookups — scales to the 168k-domain list. */
+  /* O(labels) set lookups — scales to the ~770k-domain list. */
   private boolean isBlockedHost(String host) {
     if (host == null) return false;
     String h = host.toLowerCase();
@@ -244,34 +317,45 @@ public class MainActivity extends Activity {
     }
   }
 
+  /* ── UI ─────────────────────────────────────────────────────────── */
+
+  private GradientDrawable roundRect(int color, int radiusDp) {
+    GradientDrawable d = new GradientDrawable();
+    d.setColor(color);
+    d.setCornerRadius(dp(radiusDp));
+    return d;
+  }
+
   private void buildUi() {
-    LinearLayout root = new LinearLayout(this);
+    root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
-    root.setBackgroundColor(COLOR_PAPER);
+    root.setBackgroundColor(paper);
 
-    /* ── Toolbar ─────────────────────────────────────────────── */
-    LinearLayout bar = new LinearLayout(this);
-    bar.setOrientation(LinearLayout.HORIZONTAL);
-    bar.setBackgroundColor(COLOR_SURFACE);
-    bar.setPadding(dp(8), dp(6), dp(8), dp(6));
-    bar.setGravity(Gravity.CENTER_VERTICAL);
+    /* ── Top bar: rounded URL card + Guard badge ──────────────── */
+    LinearLayout top = new LinearLayout(this);
+    top.setOrientation(LinearLayout.HORIZONTAL);
+    top.setBackgroundColor(surface);
+    top.setPadding(dp(10), dp(8), dp(10), dp(8));
+    top.setGravity(Gravity.CENTER_VERTICAL);
 
-    Button back = navButton("‹");
-    Button fwd = navButton("›");
-    Button reload = navButton("⟳");
-    Button home = navButton("⌂");
+    urlShell = new LinearLayout(this);
+    urlShell.setOrientation(LinearLayout.HORIZONTAL);
+    urlShell.setGravity(Gravity.CENTER_VERTICAL);
+    urlShell.setBackground(roundRect(dark ? D_LINE : LINE, 22));
+    urlShell.setPadding(dp(14), dp(7), dp(10), dp(7));
 
     urlBox = new EditText(this);
     urlBox.setSingleLine(true);
-    urlBox.setTextSize(13);
+    urlBox.setTextSize(14);
     urlBox.setHint("Search the web safely");
-    urlBox.setTextColor(COLOR_INK);
-    urlBox.setHintTextColor(COLOR_MUTED);
-    urlBox.setBackgroundResource(android.R.drawable.edit_text);
+    urlBox.setTextColor(ink);
+    urlBox.setHintTextColor(muted);
+    urlBox.setBackgroundColor(Color.TRANSPARENT);
     LinearLayout.LayoutParams urlLp =
         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-    urlLp.setMargins(dp(6), 0, dp(6), 0);
     urlBox.setLayoutParams(urlLp);
+    urlBox.setBackground(null);
+    urlBox.setPadding(0, 0, 0, 0);
     urlBox.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
     urlBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT
         | android.text.InputType.TYPE_TEXT_VARIATION_URI);
@@ -293,45 +377,165 @@ public class MainActivity extends Activity {
         return false;
       }
     });
+    urlShell.addView(urlBox);
 
     guardBadge = new TextView(this);
     guardBadge.setText("Guard");
     guardBadge.setTextColor(Color.WHITE);
     guardBadge.setTextSize(11);
-    guardBadge.setPadding(dp(8), dp(3), dp(8), dp(3));
-    guardBadge.setBackgroundColor(COLOR_GREEN);
+    guardBadge.setPadding(dp(9), dp(4), dp(9), dp(4));
+    guardBadge.setBackground(roundRect(green, 10));
+    urlShell.addView(guardBadge);
 
-    back.setOnClickListener(new View.OnClickListener() {
-      @Override public void onClick(View v) { if (web.canGoBack()) web.goBack(); }
-    });
-    fwd.setOnClickListener(new View.OnClickListener() {
-      @Override public void onClick(View v) { if (web.canGoForward()) web.goForward(); }
-    });
-    reload.setOnClickListener(new View.OnClickListener() {
-      @Override public void onClick(View v) { web.reload(); }
-    });
-    home.setOnClickListener(new View.OnClickListener() {
-      @Override public void onClick(View v) { web.loadUrl(HOME_URL); }
-    });
-
-    bar.addView(back);
-    bar.addView(fwd);
-    bar.addView(reload);
-    bar.addView(home);
-    bar.addView(urlBox);
-    bar.addView(guardBadge);
-    root.addView(bar,
+    LinearLayout.LayoutParams shellLp = new LinearLayout.LayoutParams(
+        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+    top.addView(urlShell, shellLp);
+    root.addView(top,
         new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-    /* ── Progress bar ────────────────────────────────────────── */
-    ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-    progress.setProgressTintList(android.content.res.ColorStateList.valueOf(COLOR_GREEN));
+    /* ── Progress bar ─────────────────────────────────────────── */
+    progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+    progress.setProgressTintList(android.content.res.ColorStateList.valueOf(green));
     progress.setMax(100);
+    progress.setVisibility(View.GONE);
     root.addView(progress,
         new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
 
-    /* ── Web view ────────────────────────────────────────────── */
-    web = new WebView(this);
+    /* ── Tab container (each tab's WebView lives here) ────────── */
+    tabContainer = new FrameLayout(this);
+    root.addView(tabContainer,
+        new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+    /* ── Bottom toolbar: back · forward · home · tabs · + ─────── */
+    bottomBar = new LinearLayout(this);
+    bottomBar.setOrientation(LinearLayout.HORIZONTAL);
+    bottomBar.setBackgroundColor(surface);
+    bottomBar.setPadding(dp(6), dp(4), dp(6), dp(4));
+    bottomBar.setGravity(Gravity.CENTER);
+
+    backBtn = navButton("‹");
+    fwdBtn = navButton("›");
+    Button homeBtn = navButton("⌂");
+    Button newTabBtn = navButton("＋");
+
+    LinearLayout tabsBtn = new LinearLayout(this);
+    tabsBtn.setOrientation(LinearLayout.HORIZONTAL);
+    tabsBtn.setGravity(Gravity.CENTER);
+    Button tabsIcon = navButton("▢");
+    tabCountBadge = new TextView(this);
+    tabCountBadge.setTextSize(11);
+    tabCountBadge.setTextColor(Color.WHITE);
+    tabCountBadge.setBackground(roundRect(green, 9));
+    tabCountBadge.setPadding(dp(6), dp(1), dp(6), dp(1));
+    tabCountBadge.setText("1");
+    tabsBtn.addView(tabsIcon);
+    tabsBtn.addView(tabCountBadge);
+    tabsBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { toggleTabDrawer(); }
+    });
+
+    backBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { Tab t = activeTab(); if (t != null && t.view.canGoBack()) t.view.goBack(); }
+    });
+    fwdBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { Tab t = activeTab(); if (t != null && t.view.canGoForward()) t.view.goForward(); }
+    });
+    homeBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { Tab t = activeTab(); if (t != null) t.view.loadUrl(HOME_URL); }
+    });
+    newTabBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { newTab(true); hideTabDrawer(); }
+    });
+
+    bottomBar.addView(backBtn);
+    bottomBar.addView(fwdBtn);
+    bottomBar.addView(homeBtn);
+    LinearLayout.LayoutParams tabsLp = new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    tabsLp.setMargins(dp(6), 0, dp(6), 0);
+    bottomBar.addView(tabsBtn, tabsLp);
+    bottomBar.addView(newTabBtn);
+
+    /* Tab drawer: hidden by default, slides over the web area */
+    tabDrawer = new LinearLayout(this);
+    tabDrawer.setOrientation(LinearLayout.VERTICAL);
+    tabDrawer.setBackgroundColor(paper);
+    tabDrawer.setVisibility(View.GONE);
+    tabDrawer.setPadding(dp(12), dp(10), dp(12), dp(10));
+
+    LinearLayout drawerHead = new LinearLayout(this);
+    drawerHead.setOrientation(LinearLayout.HORIZONTAL);
+    TextView drawerTitle = new TextView(this);
+    drawerTitle.setText("Tabs");
+    drawerTitle.setTextSize(15);
+    drawerTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+    drawerTitle.setTextColor(ink);
+    drawerHead.addView(drawerTitle,
+        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+    Button closeAll = navButton("Close all");
+    closeAll.setTextColor(danger);
+    closeAll.setTextSize(13);
+    closeAll.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { closeAllTabs(); }
+    });
+    drawerHead.addView(closeAll);
+    tabDrawer.addView(drawerHead, new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    ScrollView drawerScroll = new ScrollView(this);
+    LinearLayout drawerList = new LinearLayout(this);
+    drawerList.setOrientation(LinearLayout.VERTICAL);
+    drawerScroll.addView(drawerList);
+    tabDrawer.addView(drawerScroll, new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+    tabDrawer.setTag(drawerList);
+
+    root.addView(tabDrawer,
+        new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+    tabDrawer.setVisibility(View.GONE);
+
+    root.addView(bottomBar,
+        new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    setContentView(root);
+  }
+
+  private Button navButton(String glyph) {
+    Button b = new Button(this);
+    b.setText(glyph);
+    b.setTextSize(17);
+    b.setPadding(dp(12), 0, dp(12), 0);
+    b.setTextColor(green);
+    b.setBackgroundColor(Color.TRANSPARENT);
+    b.setBackground(null);
+    b.setMinWidth(0);
+    b.setMinimumWidth(0);
+    b.setMinimumHeight(0);
+    b.setAllCaps(false);
+    return b;
+  }
+
+  /* ── Tab lifecycle ──────────────────────────────────────────────── */
+
+  private Tab activeTab() {
+    return (activeIndex >= 0 && activeIndex < tabs.size()) ? tabs.get(activeIndex) : null;
+  }
+
+  private void newTab(boolean focusAddress) {
+    if (tabs.size() >= MAX_TABS) {
+      Toast.makeText(this, "Up to " + MAX_TABS + " tabs — close one first", Toast.LENGTH_SHORT).show();
+      return;
+    }
+    Tab t = new Tab();
+    makeWebView(t);
+    tabs.add(t);
+    activeIndex = tabs.size() - 1;
+    showActiveTab();
+    if (focusAddress) urlBox.requestFocus();
+  }
+
+  private void makeWebView(final Tab t) {
+    WebView web = new WebView(this);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -346,11 +550,19 @@ public class MainActivity extends Activity {
     s.setGeolocationEnabled(false);
     CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
 
-    web.setWebChromeClient(new android.webkit.WebChromeClient() {
+    web.setWebChromeClient(new WebChromeClient() {
       @Override
       public void onProgressChanged(WebView view, int newProgress) {
-        progress.setProgress(newProgress);
-        progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+        if (activeTab() != null && view == activeTab().view) {
+          progress.setProgress(newProgress);
+          progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+        }
+      }
+
+      @Override
+      public void onReceivedTitle(WebView view, String title) {
+        for (Tab t : tabs) if (t.view == view) { t.title = title == null || title.trim().isEmpty() ? "Untitled" : title; }
+        refreshTabDrawer();
       }
     });
 
@@ -373,24 +585,12 @@ public class MainActivity extends Activity {
         Uri u = request.getUrl();
         String host = u.getHost();
         if (isBlockedHost(host)) {
-          try {
-            return new WebResourceResponse("text/html", "utf-8", 403, "Blocked", null,
-                getAssets().open("blocked.html"));
-          } catch (Exception e) {
-            return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null,
-                new ByteArrayInputStream("Blocked".getBytes()));
-          }
+          return blockedResponse();
         }
         if ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) {
           String queryCategory = blockedQueryCategory(u.toString());
           if (queryCategory != null) {
-            try {
-              return new WebResourceResponse("text/html", "utf-8", 403, "Blocked", null,
-                  getAssets().open("blocked.html"));
-            } catch (Exception e) {
-              return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null,
-                  new ByteArrayInputStream("Blocked".getBytes()));
-            }
+            return blockedResponse();
           }
         }
         return null;
@@ -398,11 +598,14 @@ public class MainActivity extends Activity {
 
       @Override
       public void onPageFinished(WebView view, String url) {
-        boolean isHome = url.startsWith("file:///android_asset/");
-        urlBox.setText(isHome ? "" : url);
-        boolean blocked = isBlockedHost(url);
-        guardBadge.setText(blocked ? "!" : "Guard");
-        guardBadge.setBackgroundColor(blocked ? COLOR_DANGER : COLOR_GREEN);
+        for (Tab t : tabs) if (t.view == view) t.url = url;
+        if (activeTab() != null && view == activeTab().view) {
+          boolean isHome = url.startsWith("file:///android_asset/");
+          urlBox.setText(isHome ? "" : url);
+          boolean blocked = isBlockedHost(url);
+          guardBadge.setText(blocked ? "!" : "Guard");
+          guardBadge.setBackground(roundRect(blocked ? danger : green, 10));
+        }
       }
     });
 
@@ -421,8 +624,129 @@ public class MainActivity extends Activity {
       }
     });
 
-    root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-    setContentView(root);
+    t.view = web;
+    tabContainer.addView(web,
+        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    web.setVisibility(View.GONE);
+  }
+
+  private WebResourceResponse blockedResponse() {
+    try {
+      return new WebResourceResponse("text/html", "utf-8", 403, "Blocked", null,
+          getAssets().open("blocked.html"));
+    } catch (Exception e) {
+      return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null,
+          new ByteArrayInputStream("Blocked".getBytes()));
+    }
+  }
+
+  private void showActiveTab() {
+    for (int i = 0; i < tabs.size(); i++) {
+      tabs.get(i).view.setVisibility(i == activeIndex ? View.VISIBLE : View.GONE);
+    }
+    tabDrawer.setVisibility(View.GONE);
+    tabContainer.setVisibility(View.VISIBLE);
+    Tab t = activeTab();
+    if (t != null) {
+      boolean isHome = t.url.startsWith("file:///android_asset/");
+      urlBox.setText(isHome ? "" : t.url);
+      guardBadge.setText(isBlockedHost(t.url) ? "!" : "Guard");
+      guardBadge.setBackground(roundRect(isBlockedHost(t.url) ? danger : green, 10));
+      backBtn.setEnabled(t.view.canGoBack());
+      fwdBtn.setEnabled(t.view.canGoForward());
+    }
+    tabCountBadge.setText(String.valueOf(tabs.size()));
+    refreshTabDrawer();
+  }
+
+  private void closeTab(int index) {
+    if (index < 0 || index >= tabs.size()) return;
+    Tab t = tabs.remove(index);
+    tabContainer.removeView(t.view);
+    t.view.destroy();
+    if (tabs.isEmpty()) {
+      activeIndex = -1;
+      newTab(false);
+      activeTab().view.loadUrl(HOME_URL);
+      return;
+    }
+    if (activeIndex >= tabs.size()) activeIndex = tabs.size() - 1;
+    if (activeIndex == index && activeIndex > 0) activeIndex = index - 1;
+    showActiveTab();
+  }
+
+  private void closeAllTabs() {
+    for (Tab t : tabs) {
+      tabContainer.removeView(t.view);
+      t.view.destroy();
+    }
+    tabs.clear();
+    activeIndex = -1;
+    newTab(false);
+    activeTab().view.loadUrl(HOME_URL);
+    Toast.makeText(this, "All tabs closed", Toast.LENGTH_SHORT).show();
+  }
+
+  private void toggleTabDrawer() {
+    if (tabDrawer.getVisibility() == View.VISIBLE) {
+      tabDrawer.setVisibility(View.GONE);
+      tabContainer.setVisibility(View.VISIBLE);
+    } else {
+      refreshTabDrawer();
+      tabDrawer.setVisibility(View.VISIBLE);
+      tabContainer.setVisibility(View.GONE);
+    }
+  }
+
+  private void hideTabDrawer() {
+    tabDrawer.setVisibility(View.GONE);
+    tabContainer.setVisibility(View.VISIBLE);
+  }
+
+  private void refreshTabDrawer() {
+    Object tag = tabDrawer.getTag();
+    if (!(tag instanceof LinearLayout)) return;
+    LinearLayout list = (LinearLayout) tag;
+    list.removeAllViews();
+    for (int i = 0; i < tabs.size(); i++) {
+      final int idx = i;
+      Tab t = tabs.get(i);
+      LinearLayout row = new LinearLayout(this);
+      row.setOrientation(LinearLayout.HORIZONTAL);
+      row.setGravity(Gravity.CENTER_VERTICAL);
+      row.setPadding(dp(10), dp(10), dp(10), dp(10));
+      row.setBackground(roundRect(i == activeIndex ? (dark ? 0x227cb59a : 0x22355c49) : (dark ? 0x14000000 : 0x0a000000), 12));
+
+      TextView title = new TextView(this);
+      String label = t.title == null ? "Untitled" : t.title;
+      if (t.url != null && t.url.startsWith("file:///android_asset/")) label = "Start Page";
+      title.setText((i + 1) + ". " + label);
+      title.setTextSize(14);
+      title.setTextColor(ink);
+      title.setMaxLines(1);
+      row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+      Button close = navButton("×");
+      close.setTextSize(15);
+      close.setTextColor(muted);
+      close.setOnClickListener(new View.OnClickListener() {
+        @Override public void onClick(View v) { closeTab(idx); }
+      });
+      row.addView(close);
+
+      row.setOnClickListener(new View.OnClickListener() {
+        @Override public void onClick(View v) { activeIndex = idx; showActiveTab(); }
+      });
+      list.addView(row, new LinearLayout.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+    if (tabs.isEmpty()) {
+      TextView empty = new TextView(this);
+      empty.setText("No tabs yet");
+      empty.setTextColor(muted);
+      empty.setPadding(dp(10), dp(14), dp(10), dp(14));
+      list.addView(empty);
+    }
   }
 
   /* Address-bar entry: full URLs go straight there; domain-like inputs get an
@@ -438,21 +762,8 @@ public class MainActivity extends Activity {
       target = "https://duckduckgo.com/?q=" + Uri.encode(q) + "&kp=1";
     }
     target = enforceSafeSearch(target);
-    web.loadUrl(target);
-  }
-
-  private Button navButton(String glyph) {
-    Button b = new Button(this);
-    b.setText(glyph);
-    b.setTextSize(16);
-    b.setPadding(dp(10), 0, dp(10), 0);
-    b.setTextColor(COLOR_GREEN);
-    b.setBackgroundColor(Color.TRANSPARENT);
-    b.setBackground(null);
-    b.setMinWidth(0);
-    b.setMinimumWidth(0);
-    b.setMinimumHeight(0);
-    return b;
+    Tab t = activeTab();
+    if (t != null) t.view.loadUrl(target);
   }
 
   private int dp(int v) {
@@ -461,16 +772,21 @@ public class MainActivity extends Activity {
 
   @Override
   public void onBackPressed() {
-    if (web != null && web.canGoBack()) web.goBack();
+    if (tabDrawer != null && tabDrawer.getVisibility() == View.VISIBLE) {
+      hideTabDrawer();
+      return;
+    }
+    Tab t = activeTab();
+    if (t != null && t.view.canGoBack()) t.view.goBack();
     else super.onBackPressed();
   }
 
   @Override
   protected void onDestroy() {
-    if (web != null) {
-      web.destroy();
-      web = null;
+    for (Tab t : tabs) {
+      if (t.view != null) t.view.destroy();
     }
+    tabs.clear();
     super.onDestroy();
   }
 }
