@@ -15,6 +15,14 @@ const path = require('path');
 const guard = require('../shared/guard');
 const browserData = require('../shared/browser-data');
 const pkg = require('../package.json');
+/* A long-lived QA server must not serve a stale version after a release
+ * bump: re-read package.json on demand. */
+function freshPkg() {
+  try {
+    delete require.cache[require.resolve('../package.json')];
+    return require('../package.json');
+  } catch (e) { return pkg; }
+}
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.PORT) || 8080;
@@ -53,12 +61,12 @@ function isPublicFile(rel) {
   if (rel.startsWith('dist/')) {
     const basename = path.basename(rel);
     const allowed = [
-      `Anapausis-Setup-${pkg.version}.exe`,
-      `Anapausis-Portable-${pkg.version}.exe`,
-      `Anapausis-${pkg.version}.apk`,
-      `Anapausis-${pkg.version}-Linux-x86_64.AppImage`,
-      `Anapausis-${pkg.version}-macOS-arm64.zip`,
-      `Anapausis-${pkg.version}-macOS-x64.zip`
+      `Anapausis-Setup-${freshPkg().version}.exe`,
+      `Anapausis-Portable-${freshPkg().version}.exe`,
+      `Anapausis-${freshPkg().version}.apk`,
+      `Anapausis-${freshPkg().version}-Linux-x86_64.AppImage`,
+      `Anapausis-${freshPkg().version}-macOS-arm64.zip`,
+      `Anapausis-${freshPkg().version}-macOS-x64.zip`
     ];
     return allowed.includes(basename) && path.dirname(rel) === 'dist';
   }
@@ -371,7 +379,7 @@ function sha256File(filePath) {
 }
 
 async function getFileChecksums() {
-  const version = pkg.version;
+  const version = freshPkg().version;
     const names = [
       `Anapausis-Setup-${version}.exe`,
       `Anapausis-Portable-${version}.exe`,
@@ -400,13 +408,13 @@ async function getReleaseInfo() {
   const files = await getFileChecksums();
   return {
     product: pkg.productName || 'Anapausis',
-    version: pkg.version,
+    version: freshPkg().version,
     platforms: [
-      { platform: 'Windows 10/11 x64', artifact: `Anapausis-Setup-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
-      { platform: 'Windows 10/11 x64 (portable)', artifact: `Anapausis-Portable-${pkg.version}.exe`, signing: 'Authenticode (self-signed)' },
-      { platform: 'Linux x64', artifact: `Anapausis-${pkg.version}-Linux-x86_64.AppImage`, signing: 'Unsigned' },
+      { platform: 'Windows 10/11 x64', artifact: `Anapausis-Setup-${freshPkg().version}.exe`, signing: 'Authenticode (self-signed)' },
+      { platform: 'Windows 10/11 x64 (portable)', artifact: `Anapausis-Portable-${freshPkg().version}.exe`, signing: 'Authenticode (self-signed)' },
+      { platform: 'Linux x64', artifact: `Anapausis-${freshPkg().version}-Linux-x86_64.AppImage`, signing: 'Unsigned' },
       { platform: 'macOS 11+ (Apple silicon & Intel)', artifact: `Anapausis-${pkg.version}-macOS-*.zip`, signing: 'Unsigned; notarization requires an Apple Developer ID' },
-      { platform: 'Android 7+ (APK)', artifact: `Anapausis-${pkg.version}.apk`, signing: 'Self-signed release keystore' },
+      { platform: 'Android 7+ (APK)', artifact: `Anapausis-${freshPkg().version}.apk`, signing: 'Self-signed release keystore' },
       { platform: 'iOS/iPadOS', artifact: null, signing: 'Not available: Apple requires iOS browsers to use WebKit and build natively with Xcode; Chromium code cannot ship on iOS.' }
     ],
     channel: 'Preview build',
