@@ -1064,6 +1064,27 @@ function renderTodayPage() {
    * never navigates away. On-device Counsel answers by default; cloud mode
    * (your own key) is opt-in and crisis-first either way. */
   let askThread = [];
+  let vtQuery = '';
+
+  /* ── VERTICAL TABS — Chrome-2026-style list, docked in the side panel ── */
+  function renderVerticalTabs(body) {
+    const list = workspaceTabs();
+    const q = vtQuery.trim().toLowerCase();
+    const rows = list.filter(t => !q || (t.title || 'Start Page').toLowerCase().includes(q) || (t.url || '').toLowerCase().includes(q));
+    body.innerHTML =
+      '<input class="text-input" id="vt-search" placeholder="Find a tab…" value="' + esc(vtQuery) + '" style="width:100%;margin-bottom:10px" aria-label="Search open tabs">' +
+      (rows.length ? rows.map(t =>
+        '<div class="row' + (t.active ? ' vt-active' : '') + '">' +
+          '<span class="row-icon">' + (t.loading ? '<span class="tab-spinner"></span>' : (t.type === 'web' ? ico('i-external') : ico('i-home'))) + '</span>' +
+          '<button class="row-click" data-vt-activate="' + esc(t.id) + '"><span class="row-main"><span class="row-title">' + esc(t.title || 'Start Page') + '</span>' +
+          '<span class="row-sub">' + esc((t.url || '').slice(0, 60)) + '</span></span></button>' +
+          '<button class="tab-close" data-vt-dup="' + esc(t.id) + '" title="Duplicate tab" aria-label="Duplicate">' + ico('i-copy') + '</button>' +
+          '<button class="tab-close" data-vt-close="' + esc(t.id) + '" title="Close tab" aria-label="Close">' + ico('i-close') + '</button>' +
+        '</div>'
+      ).join('') : '<div class="empty">' + ico('i-search') + (q ? 'No tab matches.' : 'No tabs yet.') + '</div>');
+  }
+
+
 
   function askMode() {
     const s = S.settings || {};
@@ -1814,13 +1835,14 @@ function renderTodayPage() {
     const ae = document.activeElement;
     if (!force && body.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
 
-    const titles = { ask: 'Ask Anapausis', customize: 'Easy Setup', extensions: 'Extensions', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' };
+    const titles = { vtabs: 'All tabs', ask: 'Ask Anapausis', customize: 'Easy Setup', extensions: 'Extensions', bookmarks: 'Bookmarks', history: 'History', downloads: 'Downloads' };
     $('panel-title').textContent = titles[panelOpen] || 'Anapausis';
     Array.prototype.forEach.call($('panel-tabs').children, b => b.classList.toggle('active', b.dataset.panel === panelOpen));
 
     if (panelOpen === 'ask') {
       renderAskPanel(body);
-    } else if (panelOpen === 'customize') {
+    }
+    else if (panelOpen === 'vtabs') { renderVerticalTabs(body); } else if (panelOpen === 'customize') {
       body.innerHTML = renderCustomizationControls(false) +
         '<div class="panel-section"><h3>Quick Guard</h3>' +
           toggleField('guardEnabled', 'Pure Web Guard', 'Filter explicit, gambling & harmful sites.', (S.settings || {}).guardEnabled !== false) +
@@ -2032,6 +2054,7 @@ function renderTodayPage() {
     { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('anapausis://pdf') },
     { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('anapausis://memorize') },
     { label: 'Psalm Puzzle — a two-minute verse game', icon: 'i-star', run: () => openInternal('anapausis://puzzle') },
+    { label: 'Show all tabs (vertical list)', icon: 'i-grid', run: () => openPanel('vtabs') },
     { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('anapausis://settings') },
     { label: 'Take a break', icon: 'i-break', run: () => toggleRailPopover('break') },
     { label: 'Toggle Pure Web Guard', icon: 'i-shield', run: () => call('settings:set', { patch: { guardEnabled: !((S.settings || {}).guardEnabled !== false) } }) },
@@ -2554,6 +2577,13 @@ function renderTodayPage() {
       const listRem = cl('[data-list-remove]');
       if (listRem) { call('settings:removeListEntry', { key: listRem.dataset.listRemove, domain: listRem.dataset.domain }); return; }
 
+      const vtAct = cl('[data-vt-activate]');
+      if (vtAct) { call('tab:activate', { id: vtAct.dataset.vtActivate }); return; }
+      const vtDup = cl('[data-vt-dup]');
+      if (vtDup) { e.stopPropagation(); call('tab:duplicate', { id: vtDup.dataset.vtDup }); return; }
+      const vtClose = cl('[data-vt-close]');
+      if (vtClose) { e.stopPropagation(); call('tab:close', { id: vtClose.dataset.vtClose }); return; }
+
       const puzzleCard = cl('[data-puzzle]');
       if (puzzleCard) { puzzleTap(Number(puzzleCard.dataset.puzzle)); return; }
 
@@ -2786,6 +2816,7 @@ function renderTodayPage() {
       const el = e.target;
       if (el.id === 'crisis-country') { call('settings:set', { patch: { crisisCountry: el.value } }); renderViewport(); return; }
       if (el.id === 'news-search') { newsQuery = el.value; const g = $('news-grid'); if (g) g.innerHTML = newsGridHtml(); return; }
+      if (el.id === 'vt-search') { vtQuery = el.value; renderPanel(true); const inp = $('vt-search'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } return; }
       if (el.id === 'history-search') {
         historySearch = el.value;
         const listEl = $('history-list');

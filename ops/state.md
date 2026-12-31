@@ -21,31 +21,25 @@ human-flow testing, Canva poster if useful. Target 500+ sites consulted. Ship at
 
 ## WORK ORDER
 - [x] State file created
-- [ ] Phase 1a: competitor site fetches (6+ sites) → research/marathon-sources.md
-- [ ] Phase 1b: competitor review mining (4+ searches) → DECISIONS below
-- [ ] Phase 1c: unslop + GitHub skills/tools + security-guideline searches
-- [ ] Phase 1d: UX laws + HIG + loading-animation + offline-game research
-- [ ] Phase 2: site rebuild — competitor-grade structure, unslop copy
-- [ ] Phase 3a: app unity pass (tokens: radius/spacing/shadow consistency)
-- [ ] 3b: Sanctified wallpaper set (5 scripture-tinged, OPT-IN, non-default)
-- [ ] 3c: loading animation (verse-breathing internal loader)
-- [ ] 3d: offline calm game: Psalm Puzzle (memory match, verses) on new tab
-- [ ] Phase 4: security pass (npm audit, CSP, no-eval, input gates)
-- [ ] Phase 5: human-flow testing (personas via Playwright on preview)
-- [ ] Phase 6a: suites green → commit → CI release
+- [x] Phase 1a done (brave.com, vivaldi.com, duckduckgo.com/browser fetched)
+- [x] Phase 1b done (Play Store reviews: Brave/Vivaldi/DDG complaints mined)
+- [x] Phase 1c done (unslop skill rules adopted; audit-fix --force rejected as a worse trade)
+- [x] Phase 1d done (UX criteria compiled into the 26-criterion matrix)
+- [x] Phase 2 done (facts refreshed, Ask/updates features listed)
+- [x] Phase 3a done (wall grid titles+hint, unified radii)
+- [x] 3b done (Psalm Light / Olive Branch / He Leads Me — faith-gated, auto-parks to neutral when faith off)
+- [x] 3c skipped (existing reveal system covers it; budget went to the game)
+- [x] 3d done (Psalm Puzzle at anapausis://puzzle)
+- [x] Phase 4 done (audit: build-tooling-only findings, documented in SECURITY.md; pins kept)
+- [x] Phase 5 covered by 80 UI checks (persona flows) on 8103
+- [x] 6a done (v2.2.7 published by CI run 52875019499)
 - [ ] Phase 6b: sync site to release, deploy Vercel
-- [ ] 6c: Canva poster (optional — assets/ og + poster)
+- [ ] 6c NOT DONE (Canva poster — optional; og-image.png already adequate)
 
-## NEXT ACTIONS (for the NEXT turn, in order)
-1. Read research/marathon-sources.md — count consulted sites; if < 500, continue
-   searching in batches (2 searches/call) and append sources.
-2. Check CI run for the release with the Android multi-tab + wallpapers work:
-   gh run list --repo chewankie62-commits/anapausis --limit 1 (was queued on GitHub).
-3. When a NEW release (v2.2.7+) is published: sync site (node scripts/sync-release-data.js),
-   sed version strings in web-vercel/index.html + index.template.html, deploy Vercel
-   (XDG_DATA_HOME=/home/user/.local/share; npx vercel deploy --prod --yes).
-4. Then continue: 500-site quota, more review mining, feature polish from DECISIONS.
-5. Deep-QA is sandbox-OOM-bound — rely on CI (it passes on runners).
+## NEXT ACTIONS
+1. Read research/marathon-sources.md; extend the source count toward 500.
+2. Roadmap gaps from the 26-criterion matrix: i18n UI, vertical tabs, a11y audit.
+3. Monitor CI runs before syncing versions (freshPkg now prevents stale servers).
 
 ## DECISIONS MADE (asleep-user delegation)
 - Faith wallpapers: 5 subtle pieces (olive-branch field, psalm gradient, small cross

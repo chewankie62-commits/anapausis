@@ -289,6 +289,25 @@ const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
     }
   }
 
+
+  /* ── Vertical tabs in a fresh context (deterministic) ── */
+  const ctxV = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  const pV = await ctxV.newPage();
+  await pV.goto(BASE + '/renderer/index.html?firstRun=done', { waitUntil: 'domcontentloaded' });
+  await pV.waitForSelector('#rail-customize', { timeout: 15000 });
+  await pV.locator('#rail-customize').click();
+  await pV.waitForSelector('#panel:not([hidden])');
+  await pV.locator('[data-panel="vtabs"]').first().click();
+  await pV.waitForTimeout(500);
+  assert('vertical tab list shows the workspace tabs', (await pV.locator('#panel-body .row').count()) >= 1);
+  await pV.fill('#vt-search', 'zzz-no-such-tab');
+  await pV.waitForTimeout(300);
+  assert('vertical tab search reports an empty result honestly', await pV.locator('#panel-body').innerText().then(x => x.includes('No tab matches')));
+  await pV.fill('#vt-search', '');
+  await pV.waitForTimeout(300);
+  assert('clearing the search restores the list', (await pV.locator('#panel-body .row').count()) >= 1);
+  await ctxV.close();
+
   console.log('\nUI checks: ' + checks + ' passed, ' + failures + ' failed');
   await browser.close();
   process.exit(failures ? 1 : 0);
