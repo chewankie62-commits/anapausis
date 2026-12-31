@@ -2278,6 +2278,23 @@ if (!gotLock) {
       const markChecked = () => store.set('lastUpdateCheckAt', Date.now());
       const throttled = Date.now() - (store.get('lastUpdateCheckAt') || 0) < 20 * 60 * 60 * 1000;
       if (autoUpdater && !throttled) {
+        autoUpdater.on('update-available', (info) => {
+          updateInfo = {
+            available: true,
+            latest: info && info.version ? info.version : null,
+            url: (updateInfo && updateInfo.url) || 'https://github.com/chewankie62-commits/anapausis/releases/latest',
+            current: app.getVersion(),
+            checkedAt: Date.now()
+          };
+          toast('Anapausis ' + updateInfo.latest + ' found — downloading in the background.', 'info');
+          sendState(true);
+        });
+        autoUpdater.on('download-progress', (p) => {
+          if (updateInfo && updateInfo.available) {
+            updateInfo.progress = Math.round(p && p.percent ? p.percent : 0);
+            sendState(false); /* lightweight push so the pill can show progress */
+          }
+        });
         autoUpdater.on('update-downloaded', (info) => {
           updateStaged = true;
           markChecked();

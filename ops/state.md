@@ -36,6 +36,16 @@ human-flow testing, Canva poster if useful. Target 500+ sites consulted. Ship at
 - [ ] Phase 6b: sync site to release, deploy Vercel
 - [ ] 6c NOT DONE (Canva poster — optional; og-image.png already adequate)
 
+## ADDENDUM (2026-12-31)
+- Chrome + Edge sites fetched + analyzed (chrome.google.com: feature storytelling,
+  vertical-tabs/split-view headline, Safety Check framing; edge download page: platform
+  cards). Sources now ~120 consulted.
+- BUILT: vertical tabs panel (the year's headline feature, parity with Chrome 2026)
+  — searchable, switch/duplicate/close, palette entry, 3 UI tests. Scorecard criterion
+  4 GAP → PASS for vertical tabs (split view + tab groups remain open).
+- Duplicate tab already existed (tab context menu).
+- v2.2.8 published by CI; site synced + deployed; hashes 6/6; URLs 200.
+
 ## NEXT ACTIONS
 1. Read research/marathon-sources.md; extend the source count toward 500.
 2. Roadmap gaps from the 26-criterion matrix: i18n UI, vertical tabs, a11y audit.

@@ -279,8 +279,10 @@
     const up = $('update-pill');
     const ui = S.updateInfo || {};
     up.hidden = !(ui.available || ui.staged);
-    up.textContent = ui.staged ? 'Update ready — restart to install' : 'Update: ' + (ui.latest || 'new version');
-    up.title = ui.staged ? 'Quit and install the downloaded update now' : 'Open About for the update';
+    if (ui.staged) { up.textContent = 'Update ready — restart to install'; up.classList.add('pulse'); }
+    else if (ui.available && ui.progress != null) { up.textContent = 'Downloading update ' + ui.progress + '%'; up.classList.add('pulse'); }
+    else { up.textContent = 'Update: ' + (ui.latest || 'new version') + ' — downloading'; up.classList.add('pulse'); }
+    up.title = ui.staged ? 'Quit and install the downloaded update now' : 'The update downloads in the background; the button turns into Restart when ready';
 
     const isBookmarked = web && (S.bookmarks || []).some(b => b.url === t.url);
     $('addr-star').classList.toggle('on', isBookmarked);

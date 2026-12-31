@@ -369,6 +369,20 @@ public class MainActivity extends Activity {
             || actionId == EditorInfo.IME_ACTION_GO
             || actionId == EditorInfo.IME_NULL) {
           String q = urlBox.getText().toString().trim();
+          Tab t = activeTab();
+          if (findMode) {
+            if (t == null) return false;
+            if (q.isEmpty()) {
+              findMode = false;
+              t.view.clearMatches();
+              urlBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                  | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+              urlBox.setHint("Search the web safely");
+              return true;
+            }
+            t.view.findAllAsync(q);
+            return true;
+          }
           if (!q.isEmpty()) {
             go(q);
             return true;
@@ -417,6 +431,7 @@ public class MainActivity extends Activity {
     fwdBtn = navButton("›");
     Button homeBtn = navButton("⌂");
     Button newTabBtn = navButton("＋");
+    Button menuBtn = navButton("⋮");
 
     LinearLayout tabsBtn = new LinearLayout(this);
     tabsBtn.setOrientation(LinearLayout.HORIZONTAL);
@@ -446,6 +461,9 @@ public class MainActivity extends Activity {
     newTabBtn.setOnClickListener(new View.OnClickListener() {
       @Override public void onClick(View v) { newTab(true); hideTabDrawer(); }
     });
+    menuBtn.setOnClickListener(new View.OnClickListener() {
+      @Override public void onClick(View v) { showAppMenu(v); }
+    });
 
     bottomBar.addView(backBtn);
     bottomBar.addView(fwdBtn);
@@ -455,6 +473,7 @@ public class MainActivity extends Activity {
     tabsLp.setMargins(dp(6), 0, dp(6), 0);
     bottomBar.addView(tabsBtn, tabsLp);
     bottomBar.addView(newTabBtn);
+    bottomBar.addView(menuBtn);
 
     /* Tab drawer: hidden by default, slides over the web area */
     tabDrawer = new LinearLayout(this);
@@ -769,6 +788,74 @@ public class MainActivity extends Activity {
   private int dp(int v) {
     return Math.round(v * getResources().getDisplayMetrics().density);
   }
+
+  /* The app dropdown menu — themed to the current palette (day/night). */
+  private void showAppMenu(View anchor) {
+    android.widget.PopupMenu menu = new android.widget.PopupMenu(this, anchor, Gravity.END);
+    menu.getMenu().add(0, 1, 0, "New tab");
+    menu.getMenu().add(0, 2, 1, "Find in page");
+    menu.getMenu().add(0, 3, 2, "Desktop view");
+    menu.getMenu().add(0, 4, 3, "Downloads");
+    menu.getMenu().add(0, 5, 4, "Clear cookies & site data");
+    menu.getMenu().add(0, 6, 5, "About Anapausis");
+    menu.setOnMenuItemClickListener(new android.widget.PopupMenu.OnMenuItemClickListener() {
+      @Override public boolean onMenuItemClick(android.view.MenuItem item) {
+        Tab t = activeTab();
+        switch (item.getItemId()) {
+          case 1: newTab(true); hideTabDrawer(); return true;
+          case 2:
+            if (t != null) {
+              urlBox.setHint("Find on page — type and press enter");
+              urlBox.setText("");
+              urlBox.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+              urlBox.requestFocus();
+              findMode = true;
+            }
+            return true;
+          case 3:
+            if (t != null) {
+              boolean on = (t.view.getSettings().getUserAgentString() + " ").contains("Mobile");
+              WebSettings s = t.view.getSettings();
+              s.setUseWideViewPort(!on);
+              s.setLoadWithOverviewMode(!on);
+              t.view.reload();
+              Toast.makeText(MainActivity.this, on ? "Desktop view on" : "Mobile view on", Toast.LENGTH_SHORT).show();
+            }
+            return true;
+          case 4:
+            try {
+              startActivity(new android.content.Intent(DownloadManager.ACTION_VIEW_DOWNLOADS));
+            } catch (Exception e) { Toast.makeText(MainActivity.this, "Downloads unavailable", Toast.LENGTH_SHORT).show(); }
+            return true;
+          case 5:
+            try {
+              android.webkit.CookieManager.getInstance().removeAllCookies(null);
+              android.webkit.CookieManager.getInstance().flush();
+              if (t != null) t.view.reload();
+              Toast.makeText(MainActivity.this, "Cookies cleared", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) { Toast.makeText(MainActivity.this, "Could not clear", Toast.LENGTH_SHORT).show(); }
+            return true;
+          case 6:
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                .setTitle("Anapausis")
+                .setMessage("A quiet, guarded browser.\n\nPure Web Guard: local domain filter + strict safe search, applied before requests leave the device.\n\nNo accounts. No analytics. History stays on this phone.\n\nVersion " + appVersion())
+                .setPositiveButton("Close", null)
+                .show();
+            return true;
+        }
+        return false;
+      }
+    });
+    menu.show();
+  }
+
+  private String appVersion() {
+    try {
+      return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+    } catch (Exception e) { return ""; }
+  }
+
+  private boolean findMode = false;
 
   @Override
   public void onBackPressed() {
