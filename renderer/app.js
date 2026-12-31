@@ -386,7 +386,7 @@
     if (sig === lastViewportSig) return;
     lastViewportSig = sig;
 
-    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','memorize','settings','about','error','loading'];
+    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','memorize','puzzle','settings','about','error','loading'];
     pages.forEach(p => { $('page-' + p).hidden = true; });
     if (isElectronWeb) return;
 
@@ -405,6 +405,7 @@
     else if (name === 'blocked') renderBlockedPage(t);
     else if (name === 'pdf' && window.SelahPdf) window.SelahPdf.render();
     else if (name === 'memorize') renderMemorizePage();
+    else if (name === 'puzzle') renderPuzzlePage();
     else if (name === 'settings') renderSettingsPage();
     else if (name === 'about') renderAboutPage();
     else if (name === 'error') renderErrorPage(t);
@@ -897,6 +898,82 @@ function renderTodayPage() {
 
   /* ── Verse memorization (SRS) ─────────────────────────────────── */
   let memorizePick = null;
+
+
+  /* ── PSALM PUZZLE — an offline two-minute verse memory game ────────
+   * Pairs of verse fragments hide under cards; find them all. No scores
+   * stored, nothing leaves the device. The point is a small pause, not
+   * a leaderboard. */
+  let puzzleState = null;
+
+  function puzzleDeck() {
+    const picks = [];
+    const verses = (D.verses || []).slice();
+    /* deterministic-ish shuffle so the deck differs per visit */
+    for (let i = verses.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = verses[i]; verses[i] = verses[j]; verses[j] = tmp;
+    }
+    for (const v of verses) {
+      if (picks.length >= 6) break;
+      const words = (v.text || '').split(/\s+/);
+      if (words.length >= 4) picks.push(v);
+    }
+    const cards = [];
+    picks.forEach((v, i) => {
+      const words = v.text.split(/\s+/);
+      const half = Math.ceil(words.length / 2);
+      cards.push({ pairId: i, text: words.slice(0, half).join(' '), ref: v.ref });
+      cards.push({ pairId: i, text: words.slice(half).join(' '), ref: v.ref });
+    });
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp;
+    }
+    return cards;
+  }
+
+  function renderPuzzlePage() {
+    if (!puzzleState || puzzleState.done) {
+      puzzleState = { cards: puzzleDeck(), open: [], matched: [], moves: 0, done: false };
+    }
+    const s = puzzleState;
+    let body = '<div class="page-shell" style="max-width:640px">' +
+      '<div class="glass-card">' +
+        '<div class="kicker">Psalm Puzzle · offline · nothing saved</div>' +
+        '<h1 style="font-size:24px;margin:8px 0 6px">Match the verse halves.</h1>' +
+        '<p style="color:var(--ink-2);line-height:1.6">Six verses, twelve cards, two minutes. Tap a card, find its other half.</p>' +
+        '<div class="puzzle-grid">' +
+          s.cards.map((c, i) => {
+            const isOpen = s.open.indexOf(i) >= 0 || s.matched.indexOf(c.pairId) >= 0;
+            return '<button class="puzzle-card' + (isOpen ? ' open' : '') + '" data-puzzle="' + i + '"' + (s.matched.indexOf(c.pairId) >= 0 ? ' disabled' : '') + '>' +
+              (isOpen ? '<span>' + esc(c.text) + '</span><small>' + esc(c.ref) + '</small>' : '<span class="puzzle-mark">✦</span>') +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="btn-row" style="margin-top:14px;justify-content:space-between;align-items:center">' +
+          '<span style="color:var(--muted);font-size:12.5px">' + s.matched.length + ' of 6 pairs · ' + s.moves + ' moves</span>' +
+          '<button class="pill-btn ghost sm" data-act="puzzle-reset">Shuffle again</button>' +
+        '</div>' +
+        (s.done ? '<div class="c-crisis" style="margin-top:12px;background:var(--green);color:#fff">Well done. Now carry the pause back to your day.</div>' : '') +
+      '</div></div>';
+    $('page-puzzle').innerHTML = body;
+  }
+
+  function puzzleTap(i) {
+    const s = puzzleState;
+    if (s.done || s.open.indexOf(i) >= 0) return;
+    if (s.open.length === 2) { s.open = []; }
+    s.open.push(i);
+    if (s.open.length === 2) {
+      s.moves++;
+      const a = s.cards[s.open[0]], b = s.cards[s.open[1]];
+      if (a.pairId === b.pairId) { s.matched.push(a.pairId); s.open = []; }
+      if (s.matched.length === 6) s.done = true;
+      setTimeout(renderPuzzlePage, s.open.length ? 700 : 0);
+    }
+    renderPuzzlePage();
+  }
 
   function renderMemorizePage() {
     const SRS = window.SelahSRS;
@@ -1507,11 +1584,12 @@ function renderTodayPage() {
 
       '<div class="panel-section"><h3>Wallpaper</h3>' +
         '<div class="wall-grid">' +
-          B.WALLPAPERS.map(w =>
-            '<button class="wall-thumb' + (s.wallpaper === w.id ? ' active' : '') + '" data-wall="' + esc(w.id) + '" style="background-image:url(\'' + esc((window.SelahWallpapers || {})[w.id] || w.file) + '\')"><span>' + esc(w.name) + '</span></button>'
+          B.WALLPAPERS.filter(w => !w.sanctified || ((S.settings || {}).faithMode || 'full') !== 'off').map(w =>
+            '<button class="wall-thumb' + (s.wallpaper === w.id ? ' active' : '') + '" data-wall="' + esc(w.id) + '" title="' + esc(w.subtitle || '') + '" style="background-image:url(\'' + esc((window.SelahWallpapers || {})[w.id] || w.file) + '\')"><span>' + esc(w.name) + '</span></button>'
           ).join('') +
           '<button class="wall-thumb upload' + (s.wallpaper === 'custom' ? ' active' : '') + '" data-act="pick-wallpaper">' + ico('i-image') + '<span>Custom…</span></button>' +
         '</div>' +
+        '<p class="hint">The Sanctified set (Psalm Light, Olive Branch, He Leads Me) appears when a faith mode is on. It is never chosen for you.</p>' +
       '</div>' +
 
       '<div class="panel-section"><h3>Accent Color</h3>' +
@@ -1953,6 +2031,7 @@ function renderTodayPage() {
     { label: 'Open News feed', icon: 'i-news', run: () => openInternal('anapausis://news') },
     { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('anapausis://pdf') },
     { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('anapausis://memorize') },
+    { label: 'Psalm Puzzle — a two-minute verse game', icon: 'i-star', run: () => openInternal('anapausis://puzzle') },
     { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('anapausis://settings') },
     { label: 'Take a break', icon: 'i-break', run: () => toggleRailPopover('break') },
     { label: 'Toggle Pure Web Guard', icon: 'i-shield', run: () => call('settings:set', { patch: { guardEnabled: !((S.settings || {}).guardEnabled !== false) } }) },
@@ -2475,11 +2554,22 @@ function renderTodayPage() {
       const listRem = cl('[data-list-remove]');
       if (listRem) { call('settings:removeListEntry', { key: listRem.dataset.listRemove, domain: listRem.dataset.domain }); return; }
 
+      const puzzleCard = cl('[data-puzzle]');
+      if (puzzleCard) { puzzleTap(Number(puzzleCard.dataset.puzzle)); return; }
+
       const wsel = cl('[data-wsel]');
       if (wsel) {
         const spec = wsel.dataset.wsel.split(':');
         if (spec[0] === 'news') call('settings:set', { patch: { showNewsOnStart: spec[1] === 'show' } });
-        else if (spec[0] === 'faith') call('settings:set', { patch: { faithMode: spec[1] } });
+        else if (spec[0] === 'faith') {
+          /* turning faith modes off also parks a Sanctified wallpaper back to
+           * the neutral set — the expansion is opt-in and stays opt-in */
+          if (spec[1] === 'off' && ((S.settings || {}).wallpaper || '').startsWith('sanctified')) {
+            call('settings:set', { patch: { faithMode: 'off', wallpaper: 'valley' } });
+          } else {
+            call('settings:set', { patch: { faithMode: spec[1] } });
+          }
+        }
         renderWelcomePage();
         return;
       }
@@ -2502,6 +2592,7 @@ function renderTodayPage() {
             if (at && at.internalName === 'about') renderViewport();
           }
         }
+        else if (a === 'puzzle-reset') { puzzleState = null; renderPuzzlePage(); }
         else if (a === 'update-install') {
           if (api.isElectron) {
             await call('update:install', {});

@@ -42,3 +42,7 @@ This preview has no public security-response email or verified publisher identit
 ## Release Signing
 
 The included signing certificates are self-signed. They prove that an executable matches a signature made by that local key; they do not prove who published the program. A public release should be signed with a CA-issued code-signing certificate, timestamped, reproducibly built, and accompanied by SHA-256 hashes and release notes.
+
+## Build-tooling advisories (npm audit)
+
+npm audit reports advisories inside electron-builder’s own dependency tree (nested copies of tar and similar). These are build-time tools that never ship inside the installers: the packaged app bundles Chromium, the app code, and the three runtime dependencies (electron-updater, pdf-lib, pdfjs-dist) — not electron-builder. We keep electron-builder pinned to an exact version for reproducible builds, so nested advisories are fixed by upstream releases, reviewed before each release, and not patch-forced (npm audit fix --force loosens pins and adds runtime packages, which is a worse trade). Verify any release yourself with the published SHA-256 hashes.

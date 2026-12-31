@@ -90,6 +90,40 @@
       mode: 'dark',
       scrim: 'rgba(8, 10, 22, 0.3)',
       accent: '#94a3b8'
+    },
+    /* The Sanctified set: quiet, scripture-adjacent art. Faith-gated — it only
+     * appears as an option when the user has a faith mode on, and it is never
+     * the default. The images carry no text and no symbols; they rest beside
+     * the verse of the day without preaching. */
+    {
+      id: 'sanctifiedpsalm',
+      name: 'Psalm Light',
+      subtitle: 'Pre-dawn mercy, new every morning',
+      file: 'assets/wall-psalm.jpg',
+      mode: 'dark',
+      scrim: 'rgba(6, 8, 18, 0.32)',
+      accent: '#d8b473',
+      sanctified: true
+    },
+    {
+      id: 'sanctifiedolive',
+      name: 'Olive Branch',
+      subtitle: 'Leaves in the light that stays',
+      file: 'assets/wall-olive.jpg',
+      mode: 'dark',
+      scrim: 'rgba(8, 14, 10, 0.34)',
+      accent: '#7cb59a',
+      sanctified: true
+    },
+    {
+      id: 'sanctifiedstill',
+      name: 'He Leads Me',
+      subtitle: 'Beside still waters (Psalm 23)',
+      file: 'assets/wall-stillwater.jpg',
+      mode: 'dark',
+      scrim: 'rgba(6, 12, 16, 0.32)',
+      accent: '#7aaed6',
+      sanctified: true
     }
   ];
 

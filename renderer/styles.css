@@ -1879,3 +1879,18 @@ select, .text-input {
   .start-corner-btn { height: 28px; padding: 0 10px; font-size: 11px; }
   .welcome-wrap { padding-left: 66px; }
 }
+
+/* Psalm Puzzle */
+.puzzle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.puzzle-card {
+  min-height: 88px; padding: 10px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 12px/1.45 var(--sans); text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; justify-content: space-between;
+  transition: transform .1s, border-color .1s;
+}
+.puzzle-card:hover { transform: translateY(-1px); border-color: var(--green); }
+.puzzle-card.open { background: var(--green-ink, #1e3d30); color: #f6f5ef; border-color: var(--green); }
+.puzzle-card small { opacity: .7; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.puzzle-mark { font-size: 20px; opacity: .4; margin: auto; }
+@media (max-width: 560px) { .puzzle-grid { grid-template-columns: repeat(2, 1fr); } }
