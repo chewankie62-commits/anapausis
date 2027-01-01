@@ -1903,3 +1903,25 @@ select, .text-input {
 @keyframes updatePulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
 
 .chat-thread { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 46vh; overflow-y: auto; padding: 4px 2px; }
+
+/* ── UI revamp polish: focus, tabs, popovers ─────────────────── */
+/* Visible keyboard focus everywhere (WCAG 2.4.11) — previously only some
+ * elements had it. */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--green, #355c49);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+/* Tab strip: clearer active tab + smoother transitions */
+.tab { transition: background .12s, color .12s; border-radius: 9px 9px 0 0; }
+.tab.active { box-shadow: inset 0 -2px 0 var(--accent, #355c49); }
+/* Popovers and the menu share one shadow scale now */
+.rail-popover, .menu, .tab-ctx { box-shadow: 0 10px 32px rgba(10, 18, 14, .22); }
+/* Panel header: sticky title with a hairline */
+.panel-head { border-bottom: 1px solid var(--hairline, rgba(0,0,0,.08)); padding-bottom: 8px; }
+/* Rail buttons: consistent hover lift */
+.rail-btn:hover { background: var(--glass-hover, rgba(255,255,255,.5)); }
+.rail-btn.active { background: var(--accent-soft, rgba(53,92,73,.14)); }
+/* Omnibox: focus ring without layout shift */
+#address:focus { outline: none; }
+#address-wrap:focus-within { box-shadow: 0 0 0 2px var(--accent, #355c49); }

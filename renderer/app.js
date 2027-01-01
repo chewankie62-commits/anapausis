@@ -1787,6 +1787,10 @@ function renderTodayPage() {
     const el = $('rail-popover');
     if (!railPopover) { el.hidden = true; return; }
     el.hidden = false;
+    /* park the popover to the right of the rail's CURRENT width — an
+     * expanded rail (labels) must never be covered by its own popover */
+    const railW = ($('left-rail') || {}).offsetWidth || 58;
+    el.style.left = (railW + 8) + 'px';
 
     if (railPopover === 'break') {
       const interval = (S.settings || {}).breakIntervalMinutes || 60;
@@ -2550,6 +2554,7 @@ function renderTodayPage() {
       if (railBtn) {
         const r = railBtn.dataset.rail;
         if (r === 'expand') {
+          railPopover = null; renderRailPopover();
           call('settings:set', { patch: { railExpanded: !((S.settings || {}).railExpanded) } });
         }
         else if (r === 'home') openInternal('anapausis://newtab');
