@@ -1,61 +1,61 @@
 {
   "product": "Anapausis",
-  "version": "2.2.10",
+  "version": "2.2.11",
   "channel": "project preview",
   "released": "2027-01-01",
   "files": [
     {
       "platform": "Installer",
-      "artifact": "Anapausis-Setup-2.2.10.exe",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.10.exe",
-      "bytes": 164928288,
+      "artifact": "Anapausis-Setup-2.2.11.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Setup-2.2.11.exe",
+      "bytes": 164927476,
       "size": "157.3 MB",
-      "sha256": "08413c3855fe5d0160167329b2ed5c8b2151ad59aa26a8827e6229109fea32b9",
+      "sha256": "ea77fb745dc210ff9f5b46ac659db4c7f9cfd7f6297b77a1dad4117e9a7eaee8",
       "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
     },
     {
       "platform": "Portable",
-      "artifact": "Anapausis-Portable-2.2.10.exe",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.10.exe",
-      "bytes": 138127982,
+      "artifact": "Anapausis-Portable-2.2.11.exe",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-Portable-2.2.11.exe",
+      "bytes": 138131150,
       "size": "131.7 MB",
-      "sha256": "cc75996ebe5790753538c9cd1f329b50e62f28b8c5b007073642725dea050529",
+      "sha256": "981d53d5b2da86e573c00543e26b81bf2c24c9b635b03cec59e3b40752500937",
       "signing": "Authenticode (self-signed certificate — SmartScreen will warn)"
     },
     {
       "platform": "Android APK",
-      "artifact": "Anapausis-2.2.10.apk",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.10.apk",
+      "artifact": "Anapausis-2.2.11.apk",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.11.apk",
       "bytes": 6259924,
       "size": "6.0 MB",
-      "sha256": "e5ec7db6395468e8075178c27329c27f6aa15047e83daeec3ece966f068b1123",
+      "sha256": "912a712b2ee5d0323bccf6016041e3b5a3c9214a3535285d7755a1c193669799",
       "signing": "APK signature v1+v2 (local keystore)"
     },
     {
       "platform": "Linux AppImage",
-      "artifact": "Anapausis-2.2.10-Linux-x86_64.AppImage",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.10-Linux-x86_64.AppImage",
-      "bytes": 183157101,
+      "artifact": "Anapausis-2.2.11-Linux-x86_64.AppImage",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.11-Linux-x86_64.AppImage",
+      "bytes": 183156993,
       "size": "174.7 MB",
-      "sha256": "b092178443ad7466fe3d9c58a14131682b3dad2c70275d8f3c8d9d523c1afe1c",
+      "sha256": "d95a9da9858b296549dc992d0288bdf7cdf98eac5a15863b12f54bef8b0825b3",
       "signing": "Unsigned AppImage"
     },
     {
       "platform": "macOS (Apple silicon)",
-      "artifact": "Anapausis-2.2.10-macOS-arm64.zip",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.10-macOS-arm64.zip",
-      "bytes": 171576637,
+      "artifact": "Anapausis-2.2.11-macOS-arm64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.11-macOS-arm64.zip",
+      "bytes": 171589581,
       "size": "163.6 MB",
-      "sha256": "733c69a6d9eb6b74ae527257d07ce2287dfecee17e3b48b399fe8811f62008c2",
+      "sha256": "e1ef397bda4d20a077d161e948b73107f7967db12d63acca1238100becbf39e4",
       "signing": "Unsigned — right-click → Open on first launch"
     },
     {
       "platform": "macOS (Intel)",
-      "artifact": "Anapausis-2.2.10-macOS-x64.zip",
-      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.10-macOS-x64.zip",
-      "bytes": 175728740,
+      "artifact": "Anapausis-2.2.11-macOS-x64.zip",
+      "url": "https://github.com/chewankie62-commits/anapausis/releases/latest/download/Anapausis-2.2.11-macOS-x64.zip",
+      "bytes": 175741684,
       "size": "167.6 MB",
-      "sha256": "a8a282f130d53f5643ed163401843f958e8bd4c7e572821d2a621cbe8a1a87ad",
+      "sha256": "0ab2886925b5e6fac715f7695cc318a0a6993fe737913a8d1db8d7fbf17b9fdf",
       "signing": "Unsigned — right-click → Open on first launch"
     }
   ]
