@@ -15,6 +15,7 @@ const content = require('../shared/content');
 const browserData = require('../shared/browser-data');
 const bookmarksFile = require('../shared/bookmarks');
 const selahAI = require('../shared/ai');
+const selahChat = require('../shared/chat');
 const selahCounsel = require('../shared/counsel');
 let autoUpdater = null;
 try {
@@ -151,6 +152,8 @@ function publicTab(t) {
     favicon: t.favicon || null,
     loading: Boolean(t.loading),
     blocked: Boolean(t.blockedInfo),
+    splitId: t.splitId || null,
+    sleeping: Boolean(t.sleeping),
     blockedInfo: t.blockedInfo || null,
     errorInfo: t.errorInfo || null,
     readerData: t.readerData || null,
@@ -476,6 +479,59 @@ async function aiChat(payload) {
   }
 }
 
+
+async function chatList(room) {
+  const req = selahChat.listRequest(room);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await net.fetch(req.url, { session: ses, headers: req.headers, signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return { error: 'provider (' + res.status + ')' };
+    const rows = await res.json();
+    return { messages: (Array.isArray(rows) ? rows : []).reverse() };
+  } catch (err) { return { error: 'network' }; }
+}
+
+/* Fellowship chat: the pre-send filter is the safety layer the user chose.
+ * Crisis wording NEVER reaches the network — the caller (renderer) also gates
+ * this, but the main process enforces it independently. */
+async function chatSend(room, handle, body) {
+  const settings = store.settings();
+  if (settings.chatEnabled === false) return { error: 'chat-disabled' };
+  if (!aiCallAllowed()) return { error: 'rate-limited' };
+  const gate = selahChat.checkSend(body);
+  if (!gate.ok) return { blocked: true, reason: gate.reason };
+  if (selahCounsel.isCrisis(gate.text)) {
+    return { blocked: true, reason: 'crisis', crisisNote: 'This belongs with a person, not a public room. The help screen is one click away — you are not alone.' };
+  }
+  aiCalls.push(Date.now());
+  const req = selahChat.sendRequest(room, handle, gate.text);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    const res = await net.fetch(req.url, Object.assign({}, req.init, {
+      session: ses, signal: ctrl.signal, redirect: 'error'
+    }));
+    clearTimeout(timer);
+    if (!res.ok) return { error: 'provider (' + res.status + ')' };
+    return { ok: true };
+  } catch (err) { return { error: 'network' }; }
+}
+
+async function chatReport(messageId, reason) {
+  const req = selahChat.reportRequest(messageId, reason);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await net.fetch(req.url, Object.assign({}, req.init, {
+      session: ses, signal: ctrl.signal, redirect: 'error'
+    }));
+    clearTimeout(timer);
+    return res.ok ? { ok: true } : { error: 'provider (' + res.status + ')' };
+  } catch (err) { return { error: 'network' }; }
+}
+
 /* ------------------------------------------------------------------ */
 /* update check — automatic install on Windows and Linux                */
 /* ------------------------------------------------------------------ */
@@ -535,6 +591,7 @@ async function checkForUpdates(manual) {
   return updateInfo;
 }
 
+
 function hashPin(pin) {
   const salt = crypto.randomBytes(16).toString('hex');
   const digest = crypto.scryptSync(String(pin || ''), salt, 32).toString('hex');
@@ -585,11 +642,21 @@ function setViewBounds() {
   const bottom = Math.max(0, uiInsets.bottom || 0);
   const w = Math.max(1, b.width - left - right);
   const h = Math.max(1, b.height - top - bottom);
+  const active = tabById(activeId);
+  const splitPartner = active && active.splitId ? tabById(active.splitId) : null;
   for (const t of tabs) {
     if (!t.view) continue;
-    const bounds = t.id === activeId
-      ? { x: left, y: top, width: w, height: h }
-      : { x: left, y: top, width: 1, height: 1 };
+    let bounds;
+    if (splitPartner && (t.id === active.id || t.id === splitPartner.id)) {
+      const half = Math.max(1, Math.floor((w - 4) / 2));
+      bounds = t.id === active.id
+        ? { x: left, y: top, width: half, height: h }
+        : { x: left + half + 4, y: top, width: Math.max(1, w - half - 4), height: h };
+    } else if (t.id === activeId) {
+      bounds = { x: left, y: top, width: w, height: h };
+    } else {
+      bounds = { x: left, y: top, width: 1, height: 1 };
+    }
     try { t.view.setBounds(bounds); } catch (err) {}
   }
 }
@@ -597,13 +664,19 @@ function setViewBounds() {
 function refreshVisibleView() {
   const active = activeTab();
   const shouldShow = Boolean(active && active.type === 'web' && active.view && !focusState().active && !uiInsets.hideWeb);
+  const partner = active && active.splitId ? tabById(active.splitId) : null;
   for (const t of tabs) {
     if (!t.view) continue;
-    if (!shouldShow || t.id !== active.id) detachView(t.view);
+    const keep = shouldShow && (t.id === active.id || (partner && t.id === partner.id && t.type === 'web' && t.view));
+    if (!keep) detachView(t.view);
   }
   if (shouldShow) {
     detachView(active.view);
     attachView(active.view);
+    if (partner && partner.type === 'web' && partner.view) {
+      detachView(partner.view);
+      attachView(partner.view);
+    }
   }
   setViewBounds();
   if (shouldShow && active.wc && !uiInsets.right && !uiInsets.top) {
@@ -992,6 +1065,7 @@ function pageTitle(url) {
     blocked: 'Held back',
     welcome: 'Welcome',
     today: 'Daily Counsel',
+    chat: 'Fellowship Chat',
     news: 'News',
     extensions: 'Extensions',
     settings: 'Settings',
@@ -1773,6 +1847,27 @@ function registerIpc() {
       case 'tab:close': closeTab(payload.id); return statePayload(false);
       case 'tab:activate': activateTab(payload.id); return statePayload(false);
       case 'tab:restore': restoreClosedTab(); return statePayload(false);
+      case 'split:toggle': {
+        const tS = tabById(payload.id);
+        if (tS && tS.type === 'web') {
+          const aS = activeTab();
+          if (aS && aS.splitId === tS.id) { aS.splitId = null; toast('Split view off', 'info'); }
+          else if (aS && aS.id !== tS.id) {
+            aS.splitId = tS.id;
+            if (tS.sleeping || !tS.view) { tS.sleeping = false; makeWebView(tS); tS.wc = tS.view.webContents; try { tS.wc.loadURL(tS.url || 'anapausis://newtab'); } catch (e) {} }
+            tS.lastActiveAt = Date.now();
+            toast('Split view: ' + (tS.title || 'tab'), 'info');
+          }
+          refreshVisibleView(); setViewBounds();
+        }
+        return statePayload(false);
+      }
+      case 'split:exit': {
+        const a = activeTab();
+        if (a) a.splitId = null;
+        refreshVisibleView(); setViewBounds();
+        return statePayload(false);
+      }
       case 'tab:duplicate': {
         const t = tabById(payload.id) || activeTab();
         if (t) createTab(t.url, true, { afterId: t.id, workspace: t.workspace, private: t.private });
@@ -1937,6 +2032,9 @@ function registerIpc() {
       }
       case 'news:fetch': return await fetchLiveNews(Boolean(payload.force));
       case 'update:check': return await checkForUpdates(true);
+      case 'chat:list': return await chatList(payload && payload.room);
+      case 'chat:send': return await chatSend(payload && payload.room, payload && payload.handle, payload && payload.body);
+      case 'chat:report': return await chatReport(payload && payload.id, payload && payload.reason);
       case 'update:open': if (updateInfo && updateInfo.url && /^https:\/\//i.test(updateInfo.url)) shell.openExternal(updateInfo.url); return statePayload(false);
       case 'update:install':
         /* One click: quit and install the staged update (Windows/Linux). */

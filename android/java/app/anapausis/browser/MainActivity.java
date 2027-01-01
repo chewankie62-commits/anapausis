@@ -798,6 +798,7 @@ public class MainActivity extends Activity {
     menu.getMenu().add(0, 4, 3, "Downloads");
     menu.getMenu().add(0, 5, 4, "Clear cookies & site data");
     menu.getMenu().add(0, 6, 5, "About Anapausis");
+    menu.getMenu().add(0, 7, 6, "Device-wide Guard (experimental)");
     menu.setOnMenuItemClickListener(new android.widget.PopupMenu.OnMenuItemClickListener() {
       @Override public boolean onMenuItemClick(android.view.MenuItem item) {
         Tab t = activeTab();
@@ -835,6 +836,13 @@ public class MainActivity extends Activity {
               Toast.makeText(MainActivity.this, "Cookies cleared", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Toast.makeText(MainActivity.this, "Could not clear", Toast.LENGTH_SHORT).show(); }
             return true;
+          case 7:
+            try {
+              Intent consent = android.net.VpnService.prepare(MainActivity.this);
+              if (consent != null) startActivityForResult(consent, 41);
+              else startService(new Intent(MainActivity.this, GuardVpnService.class));
+            } catch (Exception e) { Toast.makeText(MainActivity.this, "Not available on this device", Toast.LENGTH_SHORT).show(); }
+            return true;
           case 6:
             new android.app.AlertDialog.Builder(MainActivity.this)
                 .setTitle("Anapausis")
@@ -847,6 +855,19 @@ public class MainActivity extends Activity {
       }
     });
     menu.show();
+  }
+
+  @Override
+  protected void onActivityResult(int reqCode, int resultCode, Intent data) {
+    super.onActivityResult(reqCode, resultCode, data);
+    if (reqCode == 41) {
+      if (resultCode == RESULT_OK) {
+        startService(new Intent(this, GuardVpnService.class));
+        Toast.makeText(this, "Device Guard is experimental — it may not filter every app yet", Toast.LENGTH_LONG).show();
+      } else {
+        Toast.makeText(this, "Device-wide Guard needs the VPN permission", Toast.LENGTH_LONG).show();
+      }
+    }
   }
 
   private String appVersion() {

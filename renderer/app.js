@@ -388,7 +388,7 @@
     if (sig === lastViewportSig) return;
     lastViewportSig = sig;
 
-    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','memorize','puzzle','settings','about','error','loading'];
+    const pages = ['newtab','welcome','news','extensions','today','counsel','reader','blocked','pdf','memorize','puzzle','chat','settings','about','error','loading'];
     pages.forEach(p => { $('page-' + p).hidden = true; });
     if (isElectronWeb) return;
 
@@ -408,6 +408,7 @@
     else if (name === 'pdf' && window.SelahPdf) window.SelahPdf.render();
     else if (name === 'memorize') renderMemorizePage();
     else if (name === 'puzzle') renderPuzzlePage();
+    else if (name === 'chat') renderChatPage();
     else if (name === 'settings') renderSettingsPage();
     else if (name === 'about') renderAboutPage();
     else if (name === 'error') renderErrorPage(t);
@@ -977,6 +978,98 @@ function renderTodayPage() {
     renderPuzzlePage();
   }
 
+
+  /* ── FELLOWSHIP CHAT — opt-in, server-backed (Supabase), filter-first ── */
+  let chatState = { room: 'open', messages: [], handle: null, error: null, blocked: null, lastSent: 0, loading: false };
+
+  function chatHandle() {
+    if (!chatState.handle) {
+      try { chatState.handle = localStorage.getItem('anapausis-chat-handle'); } catch (e) {}
+      if (!chatState.handle && window.SelahChat) {
+        chatState.handle = window.SelahChat.makeHandle();
+        try { localStorage.setItem('anapausis-chat-handle', chatState.handle); } catch (e) {}
+      }
+    }
+    return chatState.handle || 'anon';
+  }
+
+  function chatBubbleHtml(m) {
+    const mine = m.handle === chatHandle();
+    return '<div class="c-msg ' + (mine ? 'you' : 'counsel') + '">' +
+      '<div class="kicker" style="font-size:9.5px;margin-bottom:3px">' + esc(m.handle) + ' · ' +
+      new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</div>' +
+      '<span>' + esc(m.body) + '</span>' +
+      (mine ? '' : ' <button class="pill-btn ghost sm" data-chat-report="' + esc(String(m.id)) + '" title="Report to the maintainers">Report</button>') +
+    '</div>';
+  }
+
+  function renderChatPage() {
+    const s = chatState;
+    const disclosure = 'Messages are stored on the project\u2019s Supabase database and filtered before they are saved: crisis wording never posts (it opens the private help screen instead), and links, numbers and contact details are refused. The room is public — write nothing you would not say from a stage.';
+    const body =
+      '<div class="page-shell" style="max-width:680px">' +
+        '<div class="glass-card">' +
+          '<div class="kicker">Fellowship Chat · room: ' + esc(s.room) + ' · you appear as ' + esc(chatHandle()) + '</div>' +
+          '<h1 style="font-size:24px;margin:8px 0 4px">Speak gently.</h1>' +
+          '<p style="color:var(--ink-2);font-size:12.5px;line-height:1.6">' + esc(disclosure) + '</p>' +
+          '<div id="chat-thread" class="chat-thread">' +
+            (s.loading ? '<div class="empty">Loading…</div>' :
+             s.error ? '<div class="empty">' + esc(s.error) + ' — the room is unreachable right now.</div>' :
+             s.messages.length ? s.messages.map(chatBubbleHtml).join('') : '<div class="empty">No messages yet. Say something kind first.</div>') +
+          '</div>' +
+          (s.blocked ? '<div class="c-crisis" style="margin-top:10px">' + esc(s.blocked) + '</div>' : '') +
+          '<form id="chat-form" class="btn-row" style="margin-top:12px">' +
+            '<input class="text-input" id="chat-input" maxlength="280" placeholder="Say something gentle (280 max)" autocomplete="off" style="flex:1">' +
+            '<button type="submit" class="pill-btn sm">Send</button>' +
+          '</form>' +
+          '<div class="btn-row" style="margin-top:10px">' +
+            '<button class="pill-btn ghost sm" data-act="chat-refresh">Refresh</button>' +
+            '<button class="pill-btn ghost sm" data-act="chat-room">Room: ' + esc(s.room) + ' — change</button>' +
+            '<button class="pill-btn ghost sm" data-act="counsel-open-crisis">I need help now</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    $('page-chat').innerHTML = body;
+    const th = $('chat-thread');
+    if (th) th.scrollTop = th.scrollHeight;
+  }
+
+  async function refreshChat() {
+    chatState.loading = true;
+    renderChatPage();
+    const res = await call('chat:list', { room: chatState.room });
+    chatState.loading = false;
+    if (res && res.messages) { chatState.messages = res.messages; chatState.error = null; }
+    else chatState.error = (res && res.error) || 'network';
+    renderChatPage();
+  }
+
+  async function sendChat(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return;
+    const now = Date.now();
+    if (now - chatState.lastSent < 2000) { chatState.blocked = 'One message every two seconds — the room will still be here.'; renderChatPage(); return; }
+    const AI = window.SelahAI; const CH = window.SelahChat;
+    if (CH && CH.isCrisis(text, C.isCrisis)) {
+      chatState.blocked = 'That sounded like more than a chat message. Please open the help screen — you matter more than this room.';
+      renderChatPage();
+      return;
+    }
+    const gate = CH ? CH.checkSend(text) : { ok: true, text: text };
+    if (!gate.ok) {
+      chatState.blocked = 'Not posted: ' + gate.reason + '.';
+      renderChatPage();
+      return;
+    }
+    chatState.lastSent = now;
+    chatState.blocked = null;
+    const res = await call('chat:send', { room: chatState.room, handle: chatHandle(), body: gate.text });
+    if (res && res.blocked) { chatState.blocked = res.reason === 'crisis' ? (res.crisisNote || 'Please open the help screen instead.') : ('Not posted: ' + res.reason); }
+    else if (res && res.ok) { chatState.blocked = null; await refreshChat(); return; }
+    else { chatState.blocked = 'Could not reach the room (' + ((res && res.error) || 'network') + ').'; }
+    renderChatPage();
+  }
+
   function renderMemorizePage() {
     const SRS = window.SelahSRS;
     const state = S.srsState || {};
@@ -1357,6 +1450,8 @@ function renderTodayPage() {
           '<label style="font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">to <input class="text-input" style="width:64px" type="number" min="0" max="23" data-setting="quietEnd" value="' + (s.quietEnd ?? 7) + '"></label>' +
         '</div>' +
         toggleField('clearDataOnExit', 'Clear browsing data on exit', 'When on, quitting Anapausis wipes cookies, site storage, cache and history — a privacy reset. Settings, bookmarks and downloaded files stay.', s.clearDataOnExit === true) +
+        toggleField('ecoMode', 'Eco mode', 'Background tabs go to sleep after two minutes instead of twenty — the page reloads when you return. Lowest memory, a little less instant.', s.ecoMode === true) +
+        '<div class="field"><div class="field-label">Sleep idle tabs after (minutes, blank = 20 with the Tab Rest add-on)</div><input class="text-input" type="number" min="1" max="720" style="width:120px" data-setting="sleepMinutes" value="' + esc(s.sleepMinutes || '') + '"></div>' +
       '</div>';
     } else if (settingsCat === 'ai') {
       const provs = (window.SelahAI && window.SelahAI.PROVIDERS) || [];
@@ -2056,6 +2151,7 @@ function renderTodayPage() {
     { label: 'Open PDF editor', icon: 'i-print', run: () => openInternal('anapausis://pdf') },
     { label: 'Open Memorize (verse SRS)', icon: 'i-shuffle', run: () => openInternal('anapausis://memorize') },
     { label: 'Psalm Puzzle — a two-minute verse game', icon: 'i-star', run: () => openInternal('anapausis://puzzle') },
+    { label: 'Open Fellowship Chat', icon: 'i-waves', run: () => openInternal('anapausis://chat') },
     { label: 'Show all tabs (vertical list)', icon: 'i-grid', run: () => openPanel('vtabs') },
     { label: 'Open Settings', icon: 'i-settings', run: () => openInternal('anapausis://settings') },
     { label: 'Take a break', icon: 'i-break', run: () => toggleRailPopover('break') },
@@ -2404,6 +2500,10 @@ function renderTodayPage() {
         e.preventDefault();
         const inp = $('counsel-input');
         if (inp && inp.value.trim()) { sendCounsel(inp.value.trim()); inp.value = ''; }
+      } else if (e.target.id === 'chat-form') {
+        e.preventDefault();
+        const inp = $('chat-input');
+        if (inp && inp.value.trim()) { const v = inp.value.trim(); inp.value = ''; sendChat(v); }
       } else if (e.target.id === 'ask-form') {
         e.preventDefault();
         const inp = $('ask-input');
@@ -2579,6 +2679,14 @@ function renderTodayPage() {
       const listRem = cl('[data-list-remove]');
       if (listRem) { call('settings:removeListEntry', { key: listRem.dataset.listRemove, domain: listRem.dataset.domain }); return; }
 
+      const reportBtn = cl('[data-chat-report]');
+      if (reportBtn) {
+        const id = reportBtn.dataset.chatReport;
+        const res = await call('chat:report', { id: id, reason: 'user report' });
+        showToast(res && res.ok ? 'Reported — thank you' : 'Could not report right now', res && res.ok ? 'success' : 'error');
+        return;
+      }
+
       const vtAct = cl('[data-vt-activate]');
       if (vtAct) { call('tab:activate', { id: vtAct.dataset.vtActivate }); return; }
       const vtDup = cl('[data-vt-dup]');
@@ -2625,6 +2733,12 @@ function renderTodayPage() {
           }
         }
         else if (a === 'puzzle-reset') { puzzleState = null; renderPuzzlePage(); }
+        else if (a === 'chat-refresh') { refreshChat(); }
+        else if (a === 'chat-room') {
+          const code = prompt('Join a room by its code (letters and numbers only), or clear for the Open Room:', chatState.room === 'open' ? '' : chatState.room);
+          if (code !== null) { chatState.room = (code || 'open').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'open'; chatState.messages = []; refreshChat(); }
+        }
+        else if (a === 'counsel-open-crisis') openInternal('anapausis://counsel');
         else if (a === 'update-install') {
           if (api.isElectron) {
             await call('update:install', {});
@@ -2718,6 +2832,7 @@ function renderTodayPage() {
         else if (a === 'workspace-delete-confirm') { closeModal(); call('workspace:delete', { id: actEl.dataset.wsid }); }
         else if (a === 'tab-move') { call('tab:moveWorkspace', { id: actEl.dataset.tid, workspaceId: actEl.dataset.wsid }); $('tab-ctx').hidden = true; }
         else if (a === 'tab-dup') { call('tab:duplicate', { id: actEl.dataset.tid }); $('tab-ctx').hidden = true; }
+        else if (a === 'tab-split') { call('split:toggle', { id: actEl.dataset.tid }); $('tab-ctx').hidden = true; }
         else if (a === 'tab-mute') { call('tab:mute', { id: actEl.dataset.tid }); $('tab-ctx').hidden = true; }
         else if (a === 'tab-close-others') { call('tab:closeOthers', { id: actEl.dataset.tid }); $('tab-ctx').hidden = true; }
         else if (a === 'tab-restore') { call('tab:restore'); $('tab-ctx').hidden = true; }
@@ -2900,6 +3015,7 @@ function renderTodayPage() {
         const tabState = (S.tabs || []).find(t => t.id === tab.dataset.id);
         const destinations = (S.workspaces || B.WORKSPACES).filter(w => w.id !== (tabState && tabState.workspace));
         ctx.innerHTML =
+          '<button class="menu-item" data-act="tab-split" data-tid="' + tid + '">' + ico('i-max') + '<span>Open in split view</span></button>' +
           '<button class="menu-item" data-act="tab-dup" data-tid="' + tid + '">' + ico('i-plus') + '<span>Duplicate tab</span></button>' +
           (tabState && tabState.type === 'web' ? '<button class="menu-item" data-act="tab-mute" data-tid="' + tid + '">' + ico('i-waves') + '<span>' + (tabState.muted ? 'Unmute tab' : 'Mute tab') + '</span></button>' : '') +
           '<button class="menu-item" data-act="tab-close-others" data-tid="' + tid + '">' + ico('i-close') + '<span>Close other tabs in workspace</span></button>' +

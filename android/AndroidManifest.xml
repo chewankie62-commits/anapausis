@@ -7,6 +7,7 @@
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <application
         android:label="Anapausis"
@@ -32,5 +33,9 @@
                 <data android:scheme="https" />
             </intent-filter>
         </activity>
+            <service
+            android:name=".GuardVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="false" />
     </application>
 </manifest>

@@ -1,3 +1,9 @@
+MARATHON STATE v2 — user decisions received 2026-12-31:
+1. Chat: BUILD on Supabase (opt-in, disclosed; bends no-server premise for this feature only).
+2. Chat safety: filter-first, Roblox-style (pre-send block + reason, no links/PII, crisis -> private card, report button, rate limit). No E2E.
+3. Device-wide Guard: Android VpnService (DNS-filter skeleton, experimental) + desktop documented path later.
+Also this pass: split view (2-pane), eco mode + tab sleeping, tablet layouts, competitor changelog research, security pass, ship v2.2.10+.
+
 # MARATHON STATE — resume point (updated continuously)
 
 Last updated: 2026-12-30 ~22:00 UTC
